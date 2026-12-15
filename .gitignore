@@ -1,0 +1,22 @@
+# the built binary
+/shift-roster-adherence-micro-bpo
+/shift-roster-adherence-micro-bpo.exe
+
+# the register — somebody's hours and somebody's wage rates, never commit them
+*-data.json
+*-data.json.tmp-*
+roster.csv
+adherence.csv
+payroll.csv
+intervals.csv
+attendance.csv
+
+# scratch space while building
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

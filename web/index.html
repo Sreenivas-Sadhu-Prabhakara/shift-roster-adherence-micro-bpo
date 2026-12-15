@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Shift Roster &amp; Adherence for Micro-BPO · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shift Roster &amp; Adherence <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your roster and attendance log are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Micro-BPO, VA shops and small support teams · Philippines</p>
+    <h1>24x7 rosters in your clients' time, and what actually happened against them</h1>
+    <p class="lede">Build rosters in the zone each client buys hours in. Log what was worked. Get adherence and shrinkage per agent and per half hour, the coverage gaps a spreadsheet hides, and the night-differential and overtime minutes payroll needs — with the overnight arithmetic done properly.</p>
+    <div class="who">
+      <span class="pill">Night shifts, client time zones, 24x7 cover</span>
+      <span class="pill reg">Labor Code arts. 83, 86, 87, 91, 93, 94</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="f-from">From <span class="hint">the report window, in your own time</span></label>
+      <div class="inp"><input type="date" id="f-from"></div>
+    </div>
+    <div class="field">
+      <label for="f-to">To</label>
+      <div class="inp"><input type="date" id="f-to"></div>
+    </div>
+    <div class="field">
+      <label for="f-agent">Agent</label>
+      <select id="f-agent"></select>
+    </div>
+    <div class="field">
+      <label for="f-client">Client</label>
+      <select id="f-client"></select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="today" aria-pressed="true">Today</button>
+    <button type="button" data-tab="roster" aria-pressed="false">Roster</button>
+    <button type="button" data-tab="adherence" aria-pressed="false">Adherence</button>
+    <button type="button" data-tab="coverage" aria-pressed="false">Coverage</button>
+    <button type="button" data-tab="payroll" aria-pressed="false">Night &amp; overtime</button>
+    <button type="button" data-tab="log" aria-pressed="false">Attendance log</button>
+    <button type="button" data-tab="people" aria-pressed="false">Agents &amp; clients</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── today ───────── -->
+  <section class="card panel" id="panel-today">
+    <h2>Who is on, and who is in seat</h2>
+    <div class="counts" id="today-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="today-table">
+        <thead>
+          <tr><th>State</th><th>Agent</th><th>Client</th><th>Shift (their time)</th><th>Shift (client time)</th><th class="num">Adherence</th><th>Clock</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="today-empty" hidden>Nothing rostered in this window. Add agents and clients under <strong>Agents &amp; clients</strong>, then build the roster.</p>
+    <p class="note">The clock buttons record against the current minute on this machine. A shift that has not started yet shows the roster and nothing else; a shift under way shows adherence to the minute, counting only up to now and not a minute past it.</p>
+  </section>
+
+  <!-- ───────── roster ───────── -->
+  <section class="card panel" id="panel-roster" hidden>
+    <h2>Roster</h2>
+    <div id="rest-warnings"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="roster-table">
+        <thead>
+          <tr><th>Date</th><th>Agent</th><th>Client</th><th>In the client's time</th><th>In your time</th><th class="num">Paid</th><th>Breaks</th><th>Day</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="roster-empty" hidden>No shifts in this window yet.</p>
+
+    <h3 class="sub">Add or change a shift</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="s-agent">Agent</label>
+        <select id="s-agent"></select>
+      </div>
+      <div class="field">
+        <label for="s-client">Client <span class="hint">sets the default zone</span></label>
+        <select id="s-client"></select>
+      </div>
+      <div class="field">
+        <label for="s-zone">Hours written in <span class="hint">the zone the client buys in</span></label>
+        <select id="s-zone"></select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-date">Date <span class="hint">in that zone</span></label>
+        <div class="inp"><input type="date" id="s-date"></div>
+      </div>
+      <div class="field">
+        <label for="s-start">Starts <span class="hint">HH:MM</span></label>
+        <div class="inp"><input type="time" id="s-start" value="22:00"></div>
+      </div>
+      <div class="field">
+        <label for="s-minutes">Length <span class="hint">minutes, breaks included</span></label>
+        <div class="inp"><input type="number" id="s-minutes" min="1" max="1440" step="5" value="540"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-break">Unpaid meal break <span class="hint">minutes, 0 for none</span></label>
+        <div class="inp"><input type="number" id="s-break" min="0" max="480" step="5" value="60"></div>
+      </div>
+      <div class="field">
+        <label for="s-break-after">Break starts <span class="hint">minutes into the shift</span></label>
+        <div class="inp"><input type="number" id="s-break-after" min="0" max="1440" step="5" value="240"></div>
+      </div>
+      <div class="field">
+        <label for="s-holiday">Day</label>
+        <select id="s-holiday">
+          <option value="">Ordinary day</option>
+          <option value="special">Special (non-working) day</option>
+          <option value="regular">Regular holiday</option>
+        </select>
+      </div>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="s-restday"> This is the agent's rest day</label>
+      <label><input type="checkbox" id="s-published" checked> Published to the team</label>
+    </div>
+    <div class="field">
+      <label for="s-note">Note</label>
+      <input type="text" id="s-note" maxlength="600" placeholder="swap, cover, training">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-save">Save the shift</button>
+      <button class="btn ghost" type="button" id="s-clear">Clear the form</button>
+      <span class="tag" id="s-editing"></span>
+    </div>
+    <p class="note">A shift is a start and a length, never two clocks: 22:00 for 540 minutes ends at 07:00 the next morning, and stays nine hours whatever the client's clocks do that night. The same agent cannot be rostered over themselves — including across midnight, which is the clash a calendar view hides.</p>
+  </section>
+
+  <!-- ───────── adherence ───────── -->
+  <section class="card panel" id="panel-adherence" hidden>
+    <h2>Adherence and shrinkage</h2>
+    <div class="counts" id="adherence-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="adherence-table">
+        <thead>
+          <tr><th>Grade</th><th>Date</th><th>Agent</th><th>Shift</th><th class="num">Rostered</th><th class="num">In seat</th><th class="num">Adherence</th><th>Where the gap was</th><th>Flags</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="adherence-empty" hidden>No shifts in this window.</p>
+    <p class="note"><strong>Adherence</strong> is the rostered minutes with the agent actually in seat, over the rostered minutes. <strong>Conformance</strong> asks only whether the hours add up, whenever they were worked — a full shift two hours late is 100% conformance and nothing like 100% adherence. <strong>Shrinkage</strong> is the same gap in minutes: the form a capacity plan needs.</p>
+
+    <h3 class="sub">By half hour</h3>
+    <p class="hint">An average over a shift hides the fact that everybody took lunch at once. This is the grid a capacity plan is read from.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="interval-table">
+        <thead>
+          <tr><th>Date</th><th>Interval</th><th class="num">Rostered</th><th class="num">In seat</th><th class="num">Adherence</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-adherence" download>Download adherence CSV</a>
+      <a class="btn ghost" id="dl-intervals" download>Download the interval grid</a>
+    </div>
+  </section>
+
+  <!-- ───────── coverage ───────── -->
+  <section class="card panel" id="panel-coverage" hidden>
+    <h2>Is every hour we sold covered?</h2>
+    <p class="hint">Pick a client above. Cover is read in <em>their</em> zone, which is the point: hours sold as 09:00–18:00 New York are a different part of your agents' day in January than in July, and a roster built once in the summer quietly loses an hour of cover in the autumn.</p>
+    <div id="coverage-verdict"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="coverage-table">
+        <thead>
+          <tr><th>Interval (client time)</th><th>Interval (your time)</th><th class="num">Sold</th><th class="num">Rostered</th><th class="num">In seat</th><th>State</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="coverage-empty" hidden>Choose a client above and give a date range of up to 62 days.</p>
+  </section>
+
+  <!-- ───────── payroll ───────── -->
+  <section class="card panel" id="panel-payroll" hidden>
+    <h2>Night differential and overtime</h2>
+    <div class="counts" id="pay-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="pay-table">
+        <thead>
+          <tr><th>Date</th><th>Agent</th><th>Day</th><th class="num">Worked</th><th class="num">Ordinary</th><th class="num">Overtime</th><th class="num">Night</th><th class="num">Night OT</th><th class="num">Amount</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="pay-empty" hidden>No worked hours in this window.</p>
+    <div id="pay-detail"></div>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-payroll" download>Download payroll CSV</a>
+    </div>
+    <p class="note">The minute counts are exact and are the product here. The amounts are an indicative calculation at the rates under <strong>Settings</strong>, for handing to whoever runs payroll — not a payroll run. The night window is measured where your agents are, because article 86 is about working at night, and the night in question is the one outside their window.</p>
+  </section>
+
+  <!-- ───────── log ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Attendance log</h2>
+    <p class="hint">Append-only. Nothing here is ever edited or deleted: a wrong entry is corrected by adding another that supersedes it, with a reason, and both lines stay in the record for ever.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="c-agent">Agent</label>
+        <select id="c-agent"></select>
+      </div>
+      <div class="field">
+        <label for="c-kind">Entry</label>
+        <select id="c-kind">
+          <option value="login">Login</option>
+          <option value="logout">Logout</option>
+          <option value="break-start">Break starts</option>
+          <option value="break-end">Break ends</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="c-at">When <span class="hint">blank means now</span></label>
+        <div class="inp"><input type="datetime-local" id="c-at"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="c-source">Entered by</label>
+        <input type="text" id="c-source" maxlength="120" placeholder="captain, biometric, agent">
+      </div>
+      <div class="field">
+        <label for="c-reason">Reason <span class="hint">required when it is back-dated or a correction</span></label>
+        <input type="text" id="c-reason" maxlength="600" placeholder="the clock was down; confirmed on the floor log">
+      </div>
+    </div>
+    <div class="field" id="c-supersedes-field" hidden>
+      <label for="c-supersedes">Correcting entry</label>
+      <input type="text" id="c-supersedes" readonly>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="c-save">Record it</button>
+      <button class="btn ghost" type="button" id="c-cancel" hidden>Stop correcting</button>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="log-table">
+        <thead>
+          <tr><th class="num">#</th><th>Agent</th><th>Entry</th><th>Happened</th><th>Written down</th><th>Provenance</th><th>Reason</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="log-empty" hidden>Nothing recorded yet.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-attendance" download>Download the whole log</a>
+    </div>
+  </section>
+
+  <!-- ───────── people ───────── -->
+  <section class="card panel" id="panel-people" hidden>
+    <h2>Agents</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="agent-table">
+        <thead><tr><th>Handle</th><th>Name</th><th>Team</th><th class="num">Wage rate</th><th class="num">Per hour</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="agent-empty" hidden>Nobody on the register yet.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="a-id">Handle <span class="hint">nickname or staff number</span></label>
+        <input type="text" id="a-id" maxlength="40" placeholder="mika">
+      </div>
+      <div class="field">
+        <label for="a-name">Name</label>
+        <input type="text" id="a-name" maxlength="120" placeholder="Mika R.">
+      </div>
+      <div class="field">
+        <label for="a-team">Team</label>
+        <input type="text" id="a-team" maxlength="120" placeholder="Night">
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="a-basis">Wage basis</label>
+        <select id="a-basis">
+          <option value="daily">Per day</option>
+          <option value="hourly">Per hour</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="a-rate">Rate <span class="hint">pesos; leave blank to count minutes only</span></label>
+        <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="a-rate" maxlength="14" placeholder="800.00"></div>
+      </div>
+      <div class="field">
+        <label for="a-restday">Usual rest day</label>
+        <select id="a-restday">
+          <option value="">Not set</option>
+          <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option>
+          <option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="a-save">Save the agent</button></div>
+    <p class="note">The wage rate is here because the night differential and the overtime premium are percentages of it. Nothing else about the person is kept: no address, no government numbers, no bank details. A monthly salary needs a divisor that varies by employer, so enter your own daily equivalent rather than have this tool guess one.</p>
+
+    <h2 class="sub">Clients</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="client-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Zone</th><th>Cover sold</th><th class="num">Heads</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="client-empty" hidden>No clients yet.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="cl-id">Code</label>
+        <input type="text" id="cl-id" maxlength="40" placeholder="acme">
+      </div>
+      <div class="field">
+        <label for="cl-name">Name</label>
+        <input type="text" id="cl-name" maxlength="120" placeholder="Acme Support">
+      </div>
+      <div class="field">
+        <label for="cl-zone">Their zone</label>
+        <select id="cl-zone"></select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="cl-from">Cover from <span class="hint">their time</span></label>
+        <div class="inp"><input type="time" id="cl-from" value="09:00"></div>
+      </div>
+      <div class="field">
+        <label for="cl-to">Cover to <span class="hint">same time means round the clock</span></label>
+        <div class="inp"><input type="time" id="cl-to" value="17:00"></div>
+      </div>
+      <div class="field">
+        <label for="cl-heads">Heads needed</label>
+        <div class="inp"><input type="number" id="cl-heads" min="0" max="500" value="1"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="cl-save">Save the client</button></div>
+  </section>
+
+  <!-- ───────── settings & data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="p-shop">Shop name</label>
+        <input type="text" id="p-shop" maxlength="200" placeholder="Your BPO">
+      </div>
+      <div class="field">
+        <label for="p-zone">Where your agents are <span class="hint">the night window is measured here</span></label>
+        <select id="p-zone"></select>
+      </div>
+    </div>
+
+    <h3 class="sub">What the Labor Code sets</h3>
+    <p class="hint">These are the statutory minimums. Your own arrangement may be higher and often is; it cannot be lower, and the tool refuses a figure below the floor rather than quietly calculating with it.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="p-night">Night shift differential <span class="basis statute" id="floor-night"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-night" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="p-ot">Overtime premium <span class="basis statute" id="floor-ot"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-ot" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="p-restot">Rest-day overtime <span class="basis statute" id="floor-restot"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-restot" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-rest">Rest-day premium <span class="basis statute" id="floor-rest"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-rest" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="p-special">Special-day premium <span class="basis statute" id="floor-special"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-special" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="p-holiday">Regular-holiday premium <span class="basis statute" id="floor-holiday"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-holiday" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-night-from">Night window starts <span class="basis statute">art. 86</span></label>
+        <div class="inp"><input type="time" id="p-night-from"></div>
+      </div>
+      <div class="field">
+        <label for="p-night-to">Night window ends</label>
+        <div class="inp"><input type="time" id="p-night-to"></div>
+      </div>
+      <div class="field">
+        <label for="p-day">Normal working day <span class="basis statute" id="floor-day"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-day" min="60" max="480" step="15"><span class="suf">min</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub">What your shop sets</h3>
+    <p class="hint">These have no statutory basis at all. They are management practice and they are yours. A late login costs adherence, which is a management measure; it never reduces the minutes that feed pay.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="p-late">Late grace <span class="basis convention">shop policy</span></label>
+        <div class="inp has-suf"><input type="number" id="p-late" min="0" max="240"><span class="suf">min</span></div>
+      </div>
+      <div class="field">
+        <label for="p-early">Early-logout grace <span class="basis convention">shop policy</span></label>
+        <div class="inp has-suf"><input type="number" id="p-early" min="0" max="240"><span class="suf">min</span></div>
+      </div>
+      <div class="field">
+        <label for="p-target">Adherence target <span class="basis convention">shop policy</span></label>
+        <div class="inp has-suf"><input type="number" id="p-target" min="0" max="100" step="0.5"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-interval">Reporting interval</label>
+        <select id="p-interval">
+          <option value="5">5 minutes</option><option value="10">10 minutes</option>
+          <option value="15">15 minutes</option><option value="20">20 minutes</option>
+          <option value="30">30 minutes</option><option value="60">An hour</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="p-backdate">Back-dating grace <span class="hint">past this, an entry needs a reason</span></label>
+        <div class="inp has-suf"><input type="number" id="p-backdate" min="0" max="43200"><span class="suf">min</span></div>
+      </div>
+      <div class="field">
+        <label for="p-ot-grace">Overtime grace <span class="basis convention">shop policy</span></label>
+        <div class="inp has-suf"><input type="number" id="p-ot-grace" min="0" max="240"><span class="suf">min</span></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="p-save">Save the settings</button></div>
+
+    <h3 class="sub">Import a roster from your spreadsheet</h3>
+    <p class="hint">A header row with <code>agent</code>, <code>date</code>, <code>start</code> and either <code>end</code> or <code>minutes</code>. Optional: <code>client</code>, <code>zone</code>, <code>break_minutes</code>, <code>break_after_minutes</code>, <code>rest_day</code>, <code>holiday</code>, <code>note</code>. An <code>end</code> earlier than the <code>start</code> is an overnight shift, not an error. Unknown columns are ignored, so your own sheet can be loaded as it stands.</p>
+    <div class="field">
+      <label for="import-roster">Roster CSV</label>
+      <input type="file" id="import-roster" accept=".csv,text/csv">
+    </div>
+    <div class="toggles">
+      <label><input type="radio" name="roster-mode" value="merge" checked> Add to the roster that is there</label>
+      <label><input type="radio" name="roster-mode" value="replace"> Replace the roster entirely</label>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="import-roster-go">Import the roster</button></div>
+
+    <h3 class="sub">Import attendance</h3>
+    <p class="hint">A header row with <code>agent</code>, <code>kind</code> and <code>at</code>. There is no replace mode and there will not be one: attendance is an employment record, so an import only ever appends. Entries older than the back-dating grace window are stamped as back-dated and need a reason, which you can give once for the whole file.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="import-attendance">Attendance CSV</label>
+        <input type="file" id="import-attendance" accept=".csv,text/csv">
+      </div>
+      <div class="field">
+        <label for="import-reason">Reason for the whole file</label>
+        <input type="text" id="import-reason" maxlength="600" placeholder="migrated from the January spreadsheet">
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="import-attendance-go">Append the entries</button></div>
+    <div id="import-report"></div>
+
+    <h3 class="sub">Export</h3>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-roster">Roster CSV</a>
+      <a class="btn ghost" id="dl-adherence2">Adherence CSV</a>
+      <a class="btn ghost" id="dl-payroll2">Payroll CSV</a>
+      <a class="btn ghost" id="dl-attendance2">Attendance log CSV</a>
+    </div>
+
+    <h3 class="sub">Where your data is</h3>
+    <p class="note">One JSON file, at the path given by <code>-data</code>, written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file. It holds your roster, your attendance log, your agents and their wage rates. Nothing leaves this machine: the interface is embedded in the binary, the tool binds to the loopback address, and it makes no outbound network call of any kind.</p>
+    <p class="note" id="data-file-full"></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, open-source tools for micro and small businesses. MIT licensed. No account, no telemetry, no outbound requests.</p>
+    <p>Statutory figures are from the Labor Code of the Philippines (Presidential Decree No. 442, as amended) and are minimums. Holiday dates are proclaimed yearly and are not shipped with this tool. Check the current DOLE handbook and your own arrangement before any figure here reaches a payslip.</p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>

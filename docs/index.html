@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Shift Roster &amp; Adherence for Micro-BPO · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for small Philippine BPO and virtual-assistant shops: build 24x7 rosters in the time zones clients buy hours in, measure adherence and shrinkage per agent and per half hour, find the coverage gaps a spreadsheet hides, and count the night-differential and overtime minutes payroll needs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shift Roster &amp; Adherence <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Services · micro-BPO, VA shops and small support teams · Philippines</p>
+    <h1>Shift roster and adherence for a micro-BPO</h1>
+    <p class="lede">A small BPO sells hours in its clients' time and works them in Manila. The roster lives in a spreadsheet, the clock-ins live somewhere else, and twice a year a client's clocks move and nobody notices for a week. This tool holds the roster in each client's own zone, measures what actually happened against it, and counts the night-differential and overtime minutes that go to payroll — with the overnight arithmetic done properly.</p>
+    <div class="who">
+      <span class="pill">Graveyard shifts, client time zones, 24x7 cover</span>
+      <span class="pill reg">Labor Code arts. 83, 85, 86, 87, 91, 93, 94</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>Five things, and the first four are the ones a spreadsheet cannot do.</p>
+
+    <p><strong>It holds the roster in the client's time.</strong> A shift is written as <em>09:00 America/New_York, 540 minutes</em> — the hours as they were sold — and the tool works out what that is in Manila on that date. In January it is 22:00 to 07:00; in July it is 21:00 to 06:00, because New York moved its clocks and Manila did not. Nobody re-types the roster, and the tool tells you which Manila night each shift actually lands on.</p>
+
+    <p><strong>It measures adherence, conformance and shrinkage, and keeps them apart.</strong> Adherence asks whether the agent was in seat at the times they were rostered for. Conformance asks only whether the hours add up. An agent who works a full shift two hours late has 100% conformance and 75% adherence, and a shop that reports only the first one will never find out why the queue was unanswered at ten. Shrinkage is the same gap in minutes, split into the four things it can be: late, away, left early, never turned up.</p>
+
+    <p><strong>It reports by the half hour.</strong> An average over a shift hides the fact that everybody took lunch at once. The interval grid shows how many heads were rostered and how many were in seat in each thirty minutes, which is the form a capacity plan is actually read from.</p>
+
+    <p><strong>It finds the coverage gap.</strong> You record what each client bought — <em>09:00 to 17:00 their time, two heads</em> — and the tool checks the roster against it interval by interval, in the client's own zone. The autumn clock change that quietly loses an hour of cover shows up as a row, not as an angry email.</p>
+
+    <p><strong>It counts the minutes payroll needs.</strong> From what was actually worked: ordinary hours, hours past the eight-hour day, hours inside the night window, and the overlap of the last two. Those four numbers are the ones a small shop most often gets wrong, and they are exact here.</p>
+
+    <h2>Who it's for</h2>
+    <p>Micro-BPOs, virtual-assistant shops, small outsourced support and back-office teams in the <strong>Philippines</strong> — the ten-to-fifty-seat operations where the ops lead is also the person who runs payroll, staffing a handful of clients across Manila, Sydney, London and the American time zones.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Every statutory figure below is a <strong>minimum</strong>, and every one of them is an editable setting in the tool. Your own collective agreement or company policy may pay more and often does; it cannot pay less, and the tool refuses a figure below the floor rather than quietly calculating with it. The figures here come from the <strong>Labor Code of the Philippines (Presidential Decree No. 442, as amended)</strong>.</p>
+
+    <table class="breakdown">
+      <thead><tr><th>What the tool does with it</th><th>The rule</th></tr></thead>
+      <tbody>
+        <tr><td>Hours past eight in a day are overtime</td><td><strong>Article 83</strong> — normal hours of work shall not exceed eight hours a day</td></tr>
+        <tr><td>The default unpaid meal break on a shift</td><td><strong>Article 85</strong> — not less than sixty minutes time-off for the regular meal</td></tr>
+        <tr><td>Night minutes are counted between 22:00 and 06:00, and paid at least 10% more</td><td><strong>Article 86</strong> — a night shift differential of not less than ten per cent of the regular wage for each hour of work performed between ten o'clock in the evening and six o'clock in the morning</td></tr>
+        <tr><td>Overtime is paid at least 25% more, or 30% on a rest day or holiday</td><td><strong>Article 87</strong> — work beyond eight hours is paid the regular wage plus at least twenty-five per cent; overtime on a rest day or holiday is that day's rate plus at least thirty per cent</td></tr>
+        <tr><td>Seven shifts in a row with no clear day between them raises a warning</td><td><strong>Article 91</strong> — a rest period of not less than twenty-four consecutive hours after every six consecutive normal work days</td></tr>
+        <tr><td>Rest-day and special-day hours carry at least 30% more</td><td><strong>Article 93</strong> — work on a scheduled rest day or a special day, plus at least thirty per cent</td></tr>
+        <tr><td>Regular-holiday hours carry at least 100% more</td><td><strong>Article 94</strong> — work on a regular holiday is paid twice the regular rate</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>What the tool deliberately does not know.</strong> It ships <em>no list of holiday dates</em>. The regular holidays and special non-working days are proclaimed yearly and a stale list would be worse than none, so each shift carries a flag the ops lead sets. It does not know your wage order, your region's minimum wage, or whether your shop has a collective agreement. Where a special day falls on a rest day it applies the higher of the two premiums and says so, rather than inventing a combined rate — the combined figures for those cases are set out in the DOLE handbook, which is where you should read them.</p>
+
+    <h3>What has no legal basis at all, and says so</h3>
+    <p>The late grace window, the early-logout grace, the adherence target and the reporting interval are <strong>management practice</strong>, not law. The tool labels them that way in the settings. None of them ever reduces the minutes that feed pay: a late login costs adherence, which is a measure of how the shop is running, and the hours worked are the hours worked.</p>
+
+    <h2>The arithmetic it gets right</h2>
+
+    <h3>A shift is a start and a length, never two clocks</h3>
+    <p>A graveyard shift is written as <code>22:00</code> for <code>540</code> minutes. It ends at 07:00 the following morning, and there is no second clock to compare against the first and get the wrong way round. On the night a client's clocks go forward, an eight-hour shift is still eight hours of work; by the wall clock it appears to end an hour later, and the agent is owed eight hours rather than seven.</p>
+
+    <h3>Every instant is a minute, not a wall clock</h3>
+    <p>The moment a shift starts, the moment an agent logs in, the boundaries of the night window: all of them are stored as whole minutes from a fixed point, with no zone attached. A wall clock is only ever produced to be printed. Comparing two wall clocks from different zones is how a payroll dispute is made, and it cannot happen here.</p>
+
+    <h3>Breaks are placed by how far into the shift they fall</h3>
+    <p>A meal break is "four hours in", not "02:00". Elapsed minutes survive a clock change; a break written as a wall-clock time either vanishes or happens twice on the two nights a year the zone moves.</p>
+
+    <h3>The night window follows the zone's own clock</h3>
+    <p>The window is resolved against each calendar date rather than by adding a fixed number of minutes, so on the night the clocks go forward it is genuinely seven hours and on the night they come back it is nine. Manila has not observed daylight saving since 1978, so for the agents it is a flat eight hours all year — which is exactly why it is the <em>client's</em> zone that moves a shift, and the agents' zone that decides the differential.</p>
+
+    <h3>Money is whole centavos, start to finish</h3>
+    <p>A peso amount in a binary float does not survive being added up four hundred times, and the result of that arithmetic is somebody's payslip. Every rate is held in centavos and every pay line divides once, at the end, rounded half-up — so a daily rate of ₱645 over eight hours prices an hour at ₱80.63 without the day's total drifting from the sum of its parts.</p>
+
+    <h3>A time the clocks skipped is flagged, not guessed at</h3>
+    <p>Twice a year a wall clock in a zone with daylight saving either skips an hour or repeats one. A shift rostered inside one of those hours is marked, with a sentence saying what happened, rather than silently resolved to whichever instant the zone database happened to pick. An agent cannot be late for a shift whose start time does not exist.</p>
+
+    <h2>A worked example</h2>
+    <p>A Manila shop staffs Acme, an American account. Mika is rostered 22:00 to 07:00 Manila on 15 January, with an hour off at 02:00 unpaid. That is eight paid hours. The biometric clock records:</p>
+    <pre>login        2026-01-15 22:10
+break start  2026-01-16 02:00
+break end    2026-01-16 03:00
+logout       2026-01-16 07:00</pre>
+    <p>The tool reports:</p>
+    <pre>adherence     97.92%   470 of 480 rostered minutes in seat
+shrinkage     10m      all of it late; the grace window is 5m, so this one counts
+conformance   97.92%   the hours do not make themselves up later either
+
+payable       470m     logged in, less the unpaid break actually taken
+ordinary      470m     under the eight-hour day, so no overtime
+night         410m     22:10 to 02:00 and 03:00 to 06:00
+amount        ₱851.66  at ₱800 a day: ₱783.33 ordinary + ₱68.33 night differential</pre>
+    <p>Now suppose Mika had logged in at 22:00, worked straight through the meal break and logged out at 09:00. Payable becomes 660 minutes — 480 ordinary and 180 overtime — and the night minutes rise to 480, all of them inside ordinary hours:</p>
+    <pre>Ordinary hours              480m  @ 100%  ₱800.00
+Overtime                    180m  @ 125%  ₱375.00
+Night shift differential    480m  @  10%   ₱80.00
+                                          ₱1,255.00</pre>
+    <p>The meal break the agent never took is paid, because a meal period that is worked is working time — and the hour of overtime it creates is a figure a shop keeping the roster in a spreadsheet almost never captures.</p>
+
+    <h2>Attendance is an employment record</h2>
+    <p>The attendance log is <strong>append-only</strong>. Nothing in it is ever edited and nothing is ever deleted. A wrong entry is corrected by appending another that supersedes it, with a reason, and both lines stay in the record and in the export for ever.</p>
+    <p>Two separate times are kept and they are not the same question: when the thing happened, and when somebody wrote it down. An entry written down well after the fact may be perfectly honest — the system was down, the agent forgot to clock out — but it cannot be allowed to look identical to one captured live. The gap is measured, stamped on the entry, and shown. Past the grace window the entry is accepted only with a reason: it is not refused, because the honest ones are common and refusing them is how a shop ends up keeping the real record somewhere else.</p>
+    <p>The log only ever moves forward, and nothing is recorded as having happened in the future. An attendance import appends; there is no replace mode and there will not be one.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o shift-roster-adherence-micro-bpo .
+./shift-roster-adherence-micro-bpo
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./shift-roster-adherence-micro-bpo -addr 127.0.0.1:8137 -data ~/roster.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Agents &amp; clients</strong>: add your agents with their daily or hourly rate, then each client with the zone their hours are quoted in and the cover they bought. Then build the roster, or import the spreadsheet you already have.</p>
+
+    <h2>It reads the spreadsheet you already have</h2>
+    <p>A header row with <code>agent</code>, <code>date</code>, <code>start</code> and either <code>end</code> or <code>minutes</code> is enough. An <code>end</code> earlier than the <code>start</code> is an overnight shift, not an error. Optional columns: <code>client</code>, <code>zone</code>, <code>break_minutes</code>, <code>break_after_minutes</code>, <code>rest_day</code>, <code>holiday</code>, <code>note</code>. Unknown columns are ignored, capitals and spaces in the header are tolerated, and bad rows are reported by line number while the good ones are kept.</p>
+    <p>Everything comes back out as CSV too: the roster, the adherence report, the half-hour grid, the payroll minutes and amounts, and the whole attendance log including every superseded line.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your roster, your attendance log, your agents and their wage rates. It is written with <strong>owner-only permissions</strong> (<code>0600</code>) — on a shared machine, anyone with administrator access or a copy of the disk can still read it, so put it where you would put a payslip. It is written atomically, to a temporary file in the same directory and then renamed into place, so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.</p>
+    <p>Nothing else about a person is kept: no address, no government numbers, no bank details. This is a roster, not an HR system, and a tool that holds less is a tool that can leak less.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no connection to any payroll or workforce service.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Rosters in the client's zone</h3>
+        <p>Write the hours as they were sold. The tool converts to your agents' time on each date, flags a start the clocks skipped or repeated, and refuses to put one agent in two places at once — including across midnight, which is the clash a calendar view hides.</p>
+      </div>
+      <div class="feat">
+        <h3>Adherence, conformance, shrinkage</h3>
+        <p>Three figures that mean different things, computed from summed minutes and never from an average of percentages. Shrinkage splits into late, away, left early and never turned up.</p>
+      </div>
+      <div class="feat">
+        <h3>The half-hour grid</h3>
+        <p>Rostered heads against in-seat heads, interval by interval, aligned to the clock so two days can be laid side by side.</p>
+      </div>
+      <div class="feat">
+        <h3>Coverage against what was sold</h3>
+        <p>Per client, in their zone, with the short intervals and the ones with nobody rostered at all called out separately.</p>
+      </div>
+      <div class="feat">
+        <h3>Night differential and overtime</h3>
+        <p>Exact minute counts from what was actually worked, split across ordinary and overtime hours, plus an indicative peso figure at the rates you set — for handing to payroll, not a payroll run.</p>
+      </div>
+      <div class="feat">
+        <h3>An append-only attendance log</h3>
+        <p>Corrections add lines, never replace them. Back-dated entries are stamped and need a reason. The export carries every line, superseded ones included.</p>
+      </div>
+      <div class="feat">
+        <h3>Weekly rest warnings</h3>
+        <p>Runs of shifts with less than twenty-four consecutive hours between them, counted on the clock rather than on the calendar — because a night roster can show six clear dates and still never give a whole day off.</p>
+      </div>
+      <div class="feat">
+        <h3>Your spreadsheet in, CSV out</h3>
+        <p>Import the roster you already keep; export everything. No lock-in, no format nobody else can read.</p>
+      </div>
+    </div>
+
+    <h2>Scope and accuracy — what it does not do</h2>
+    <ul>
+      <li><strong>It is not payroll.</strong> It produces minute counts and an indicative amount at the rates you enter. It has no payslips, no 13th-month pay, no SSS, PhilHealth, Pag-IBIG or withholding tax, and no idea what your payroll period is.</li>
+      <li><strong>It ships no holiday calendar.</strong> Regular holidays and special non-working days are proclaimed yearly. Each shift carries a flag you set.</li>
+      <li><strong>It does not know your wage order</strong> or the minimum wage in your region, and it will not check a rate against one.</li>
+      <li><strong>It does not watch anybody.</strong> There is no screenshot capture, no keystroke counting, no activity monitoring. It records clock-ins that somebody entered, and nothing else.</li>
+      <li><strong>It does not forecast.</strong> There is no Erlang calculation, no volume model and no shift optimiser. It tells you what you rostered and what happened.</li>
+      <li><strong>It is not a time clock for a monthly salary</strong> as such: a monthly rate needs a divisor that varies by employer, so you enter your own daily equivalent rather than have the tool guess one.</li>
+      <li><strong>The figures are only as good as the clockings.</strong> A shift nobody logged into reads as an absence whether or not it was worked, and the tool says so rather than filling the gap in.</li>
+    </ul>
+
+    <h2>Open MSME</h2>
+    <p>This tool is part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, a collection of free, open-source tools for micro and small businesses in India and the Philippines. MIT licensed. No account, no subscription, no data leaving your machine.</p>
+    <p><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/shift-roster-adherence-micro-bpo">Source on GitHub</a></p>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, open-source tools for micro and small businesses. MIT licensed.</p>
+    <p>Statutory figures are from the Labor Code of the Philippines (Presidential Decree No. 442, as amended) and are minimums. This page is not legal advice. Check the current DOLE handbook and your own arrangement before any figure reaches a payslip.</p>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
