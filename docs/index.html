@@ -96,12 +96,12 @@
 
     <h2>A worked example</h2>
     <p>A Manila shop staffs Acme, an American account. Mika is rostered 22:00 to 07:00 Manila on 15 January, with an hour off at 02:00 unpaid. That is eight paid hours. The biometric clock records:</p>
-    <pre>login        2026-01-15 22:10
+    <pre tabindex="0">login        2026-01-15 22:10
 break start  2026-01-16 02:00
 break end    2026-01-16 03:00
 logout       2026-01-16 07:00</pre>
     <p>The tool reports:</p>
-    <pre>adherence     97.92%   470 of 480 rostered minutes in seat
+    <pre tabindex="0">adherence     97.92%   470 of 480 rostered minutes in seat
 shrinkage     10m      all of it late; the grace window is 5m, so this one counts
 conformance   97.92%   the hours do not make themselves up later either
 
@@ -110,7 +110,7 @@ ordinary      470m     under the eight-hour day, so no overtime
 night         410m     22:10 to 02:00 and 03:00 to 06:00
 amount        ₱851.66  at ₱800 a day: ₱783.33 ordinary + ₱68.33 night differential</pre>
     <p>Now suppose Mika had logged in at 22:00, worked straight through the meal break and logged out at 09:00. Payable becomes 660 minutes — 480 ordinary and 180 overtime — and the night minutes rise to 480, all of them inside ordinary hours:</p>
-    <pre>Ordinary hours              480m  @ 100%  ₱800.00
+    <pre tabindex="0">Ordinary hours              480m  @ 100%  ₱800.00
 Overtime                    180m  @ 125%  ₱375.00
 Night shift differential    480m  @  10%   ₱80.00
                                           ₱1,255.00</pre>
@@ -123,7 +123,7 @@ Night shift differential    480m  @  10%   ₱80.00
 
     <h2>Install &amp; run</h2>
     <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
-    <pre># build it once, then run the binary anywhere
+    <pre tabindex="0"># build it once, then run the binary anywhere
 go build -o shift-roster-adherence-micro-bpo .
 ./shift-roster-adherence-micro-bpo
 

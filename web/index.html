@@ -72,7 +72,7 @@
   <section class="card panel" id="panel-today">
     <h2>Who is on, and who is in seat</h2>
     <div class="counts" id="today-counts"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="today-table">
         <thead>
           <tr><th>State</th><th>Agent</th><th>Client</th><th>Shift (their time)</th><th>Shift (client time)</th><th class="num">Adherence</th><th>Clock</th></tr>
@@ -88,7 +88,7 @@
   <section class="card panel" id="panel-roster" hidden>
     <h2>Roster</h2>
     <div id="rest-warnings"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="roster-table">
         <thead>
           <tr><th>Date</th><th>Agent</th><th>Client</th><th>In the client's time</th><th>In your time</th><th class="num">Paid</th><th>Breaks</th><th>Day</th><th></th></tr>
@@ -165,7 +165,7 @@
   <section class="card panel" id="panel-adherence" hidden>
     <h2>Adherence and shrinkage</h2>
     <div class="counts" id="adherence-counts"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="adherence-table">
         <thead>
           <tr><th>Grade</th><th>Date</th><th>Agent</th><th>Shift</th><th class="num">Rostered</th><th class="num">In seat</th><th class="num">Adherence</th><th>Where the gap was</th><th>Flags</th></tr>
@@ -178,7 +178,7 @@
 
     <h3 class="sub">By half hour</h3>
     <p class="hint">An average over a shift hides the fact that everybody took lunch at once. This is the grid a capacity plan is read from.</p>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="interval-table">
         <thead>
           <tr><th>Date</th><th>Interval</th><th class="num">Rostered</th><th class="num">In seat</th><th class="num">Adherence</th><th></th></tr>
@@ -197,7 +197,7 @@
     <h2>Is every hour we sold covered?</h2>
     <p class="hint">Pick a client above. Cover is read in <em>their</em> zone, which is the point: hours sold as 09:00–18:00 New York are a different part of your agents' day in January than in July, and a roster built once in the summer quietly loses an hour of cover in the autumn.</p>
     <div id="coverage-verdict"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="coverage-table">
         <thead>
           <tr><th>Interval (client time)</th><th>Interval (your time)</th><th class="num">Sold</th><th class="num">Rostered</th><th class="num">In seat</th><th>State</th></tr>
@@ -212,7 +212,7 @@
   <section class="card panel" id="panel-payroll" hidden>
     <h2>Night differential and overtime</h2>
     <div class="counts" id="pay-counts"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="pay-table">
         <thead>
           <tr><th>Date</th><th>Agent</th><th>Day</th><th class="num">Worked</th><th class="num">Ordinary</th><th class="num">Overtime</th><th class="num">Night</th><th class="num">Night OT</th><th class="num">Amount</th></tr>
@@ -269,7 +269,7 @@
       <button class="btn primary" type="button" id="c-save">Record it</button>
       <button class="btn ghost" type="button" id="c-cancel" hidden>Stop correcting</button>
     </div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="log-table">
         <thead>
           <tr><th class="num">#</th><th>Agent</th><th>Entry</th><th>Happened</th><th>Written down</th><th>Provenance</th><th>Reason</th><th></th></tr>
@@ -286,7 +286,7 @@
   <!-- ───────── people ───────── -->
   <section class="card panel" id="panel-people" hidden>
     <h2>Agents</h2>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="agent-table">
         <thead><tr><th>Handle</th><th>Name</th><th>Team</th><th class="num">Wage rate</th><th class="num">Per hour</th><th></th></tr></thead>
         <tbody></tbody>
@@ -333,7 +333,7 @@
     <p class="note">The wage rate is here because the night differential and the overtime premium are percentages of it. Nothing else about the person is kept: no address, no government numbers, no bank details. A monthly salary needs a divisor that varies by employer, so enter your own daily equivalent rather than have this tool guess one.</p>
 
     <h2 class="sub">Clients</h2>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="client-table">
         <thead><tr><th>Code</th><th>Name</th><th>Zone</th><th>Cover sold</th><th class="num">Heads</th><th></th></tr></thead>
         <tbody></tbody>
