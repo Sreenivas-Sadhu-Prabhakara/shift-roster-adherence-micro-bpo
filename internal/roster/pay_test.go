@@ -379,3 +379,53 @@ func TestNightWindowIsMeasuredWhereTheAgentIs(t *testing.T) {
 		t.Fatalf("night minutes = %d, want 420 — 22:00 to 06:00 Manila less the hour off", got.NightMinutes)
 	}
 }
+
+// A holiday or special day on the rest day: the first eight hours and the hours
+// past them, at the current minimums and as a file saved before 22 December
+// 2026 (which has neither rate) still comes to.
+func TestHolidayOnARestDay(t *testing.T) {
+	old := DefaultPolicy()
+	old.SpecialRestDayBP, old.HolidayRestDayBP = 0, 0
+	higher := DefaultPolicy()
+	higher.SpecialDayBP = 6000 // a shop paying more than 50% on any special day
+
+	for _, c := range []struct {
+		name        string
+		holiday     HolidayKind
+		restDay     bool
+		policy      Policy
+		dayBP, otBP int
+		outOfDate   bool
+	}{
+		{"special day alone", SpecialDay, false, DefaultPolicy(), 13000, 16900, false},
+		{"special day on the rest day", SpecialDay, true, DefaultPolicy(), 15000, 19500, false},
+		{"special day on the rest day, older file", SpecialDay, true, old, 13000, 16900, true},
+		{"special day alone, older file", SpecialDay, false, old, 13000, 16900, false},
+		{"special day on the rest day, higher own premium", SpecialDay, true, higher, 16000, 20800, false},
+		{"regular holiday alone", RegularHoliday, false, DefaultPolicy(), 20000, 26000, false},
+		{"regular holiday on the rest day", RegularHoliday, true, DefaultPolicy(), 26000, 33800, false},
+		{"regular holiday on the rest day, older file", RegularHoliday, true, old, 20000, 26000, true},
+		{"rest day alone, older file", NotHoliday, true, old, 13000, 16900, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			// 08:00 to 18:00 with no break: eight hours and two of overtime.
+			got := priced(t, Shift{
+				ID: "s00001", AgentID: "mika", Date: MustParseDate("2026-01-15"),
+				Start: MustParseClock("08:00"), Minutes: 10 * 60, Zone: "Asia/Manila",
+				RestDay: c.restDay, Holiday: c.holiday,
+			}, Rate{Basis: Daily, Amount: 80000}, c.policy, clockings(
+				[2]string{"login", "2026-01-15 08:00"}, [2]string{"logout", "2026-01-15 18:00"},
+			))
+			if len(got.Lines) != 2 || got.Lines[0].RateBP != c.dayBP || got.Lines[1].RateBP != c.otBP {
+				t.Fatalf("lines %+v, want %d and %d basis points", got.Lines, c.dayBP, c.otBP)
+			}
+			// 800.00 for eight hours, 200.00 for two.
+			if want := Centavos(8*c.dayBP + 2*c.otBP); got.Total != want {
+				t.Errorf("total %s, want %s", got.Total, want)
+			}
+			if got.OutOfDate != c.outOfDate {
+				t.Errorf("out of date = %t, want %t", got.OutOfDate, c.outOfDate)
+			}
+		})
+	}
+}

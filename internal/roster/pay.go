@@ -195,8 +195,12 @@ type ShiftPay struct {
 	Date     Date   `json:"date"`
 
 	// DayKind is what the roster says the day was: ordinary, rest day,
-	// special day or regular holiday.
+	// special day or regular holiday, or one of the last two on a rest day.
 	DayKind string `json:"dayKind"`
+
+	// OutOfDate is true when a holiday or special day fell on the rest day and
+	// the settings have no rate for that yet, so the amount is too low.
+	OutOfDate bool `json:"outOfDate"`
 
 	PayableMinutes  int `json:"payableMinutes"`
 	OrdinaryMinutes int `json:"ordinaryMinutes"`
@@ -293,6 +297,9 @@ func PriceShift(a Adherence, shift Shift, rate Rate, policy Policy) (ShiftPay, e
 
 	dayBP, dayLabel, dayBasis := dayFactor(shift, policy)
 	out.DayKind = dayKind(shift)
+	out.OutOfDate = shift.RestDay &&
+		(shift.Holiday == SpecialDay && policy.SpecialRestDayBP <= 0 ||
+			shift.Holiday == RegularHoliday && policy.HolidayRestDayBP <= 0)
 
 	add := func(label, basis string, minutes, bp int) {
 		if minutes <= 0 {
@@ -333,6 +340,8 @@ func compound(a, b int) int {
 
 func dayKind(s Shift) string {
 	switch {
+	case s.Holiday == RegularHoliday && s.RestDay:
+		return "regular holiday falling on a rest day"
 	case s.Holiday == RegularHoliday:
 		return "regular holiday"
 	case s.Holiday == SpecialDay && s.RestDay:
@@ -349,23 +358,26 @@ func dayKind(s Shift) string {
 // dayFactor is what the first eight hours of the day are paid at, as a
 // multiple of the plain rate in basis points, with the rule it comes from.
 //
-// Where a special day falls on a rest day the two premiums are not added
-// together here: the higher of the two is applied and the interface says so,
-// because the combined rate for that case is set by the wage order and the
-// DOLE handbook rather than by a bare article of the Code, and this tool does
-// not invent a figure it cannot cite.
+// A special day on the rest day has a premium of its own, at least 50% under
+// article 93(c); a shop whose premium for either day alone is higher keeps the
+// higher one. A regular holiday on the rest day adds at least 30% of the
+// holiday rate. Where the settings have no figure for these yet, the day is
+// priced as this tool always priced it and ShiftPay.OutOfDate says so.
 func dayFactor(s Shift, policy Policy) (bp int, label, basis string) {
 	switch {
+	case s.Holiday == RegularHoliday && s.RestDay && policy.HolidayRestDayBP > 0:
+		return compound(10000+policy.RegularHolidayBP, 10000+policy.HolidayRestDayBP), "Regular holiday on a rest day",
+			"Labor Code, art. 94, and DOLE's holiday pay rules — twice the regular rate, plus at least 30% of that on the scheduled rest day"
 	case s.Holiday == RegularHoliday:
 		return 10000 + policy.RegularHolidayBP, "Regular holiday hours",
 			"Labor Code, art. 94 — work on a regular holiday is paid twice the regular rate"
 	case s.Holiday == SpecialDay:
-		premium := policy.SpecialDayBP
-		if s.RestDay && policy.RestDayPremiumBP > premium {
-			premium = policy.RestDayPremiumBP
+		if s.RestDay {
+			return 10000 + max(policy.SpecialDayBP, policy.RestDayPremiumBP, policy.SpecialRestDayBP), "Special day on a rest day",
+				"Labor Code, art. 93(c) — work on a special day that is also the scheduled rest day, plus at least 50%"
 		}
-		return 10000 + premium, "Special-day hours",
-			"Labor Code, art. 93 — work on a special day, plus at least 30%; check the current DOLE handbook where it also falls on a rest day"
+		return 10000 + policy.SpecialDayBP, "Special-day hours",
+			"Labor Code, art. 93 — work on a special day, plus at least 30%"
 	case s.RestDay:
 		return 10000 + policy.RestDayPremiumBP, "Rest-day hours",
 			"Labor Code, art. 93 — work on a scheduled rest day, plus at least 30%"
@@ -386,6 +398,8 @@ type PayTotals struct {
 	// Unpriced counts shifts whose agent has no wage rate on file, so a total
 	// that is missing somebody is never passed off as complete.
 	Unpriced int `json:"unpriced"`
+	// OutOfDate counts shifts priced without the rest-day rate they are owed.
+	OutOfDate int `json:"outOfDate"`
 }
 
 // TotalPay adds up priced shifts.
@@ -401,6 +415,9 @@ func TotalPay(rows []ShiftPay) PayTotals {
 		out.Total += r.Total
 		if !r.Priced && r.PayableMinutes > 0 {
 			out.Unpriced++
+		}
+		if r.OutOfDate {
+			out.OutOfDate++
 		}
 	}
 	return out

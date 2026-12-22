@@ -77,6 +77,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("DELETE /api/shift", s.handleDeleteShift)
 	s.mux.HandleFunc("POST /api/clocking", s.handleClocking)
 	s.mux.HandleFunc("PUT /api/settings", s.handlePutSettings)
+	s.mux.HandleFunc("POST /api/settings/rest-day-rates", s.handleTakeRestDayRates)
 	s.mux.HandleFunc("POST /api/roster.csv", s.handleImportRoster)
 	s.mux.HandleFunc("POST /api/attendance.csv", s.handleImportAttendance)
 }
@@ -97,6 +98,11 @@ type stateResponse struct {
 	Events   int             `json:"events"`
 	Defaults roster.Policy   `json:"defaults"`
 	Floors   floorsInfo      `json:"floors"`
+	// RestDayRatesMissing says the file predates the two rates for a holiday
+	// or special day on a rest day; HolidayRestDays is how many shifts on the
+	// roster fall on such a day.
+	RestDayRatesMissing bool `json:"restDayRatesMissing"`
+	HolidayRestDays     int  `json:"holidayRestDays"`
 }
 
 // floorsInfo is what the Labor Code sets as the minimum, shown beside every
@@ -107,6 +113,8 @@ type floorsInfo struct {
 	RestDayOvertimeBP int    `json:"restDayOvertimeBp"`
 	RestDayPremiumBP  int    `json:"restDayPremiumBp"`
 	RegularHolidayBP  int    `json:"regularHolidayBp"`
+	SpecialRestDayBP  int    `json:"specialRestDayBp"`
+	HolidayRestDayBP  int    `json:"holidayRestDayBp"`
 	NormalDayMinutes  int    `json:"normalDayMinutes"`
 	MealPeriodMinutes int    `json:"mealPeriodMinutes"`
 	NightWindow       string `json:"nightWindow"`
@@ -127,6 +135,8 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 			RestDayOvertimeBP: roster.RestDayOvertimeFloorBP,
 			RestDayPremiumBP:  roster.RestDayPremiumFloorBP,
 			RegularHolidayBP:  roster.RegularHolidayFloorBP,
+			SpecialRestDayBP:  roster.SpecialRestDayFloorBP,
+			HolidayRestDayBP:  roster.HolidayRestDayFloorBP,
 			NormalDayMinutes:  roster.NormalDayFloorMinutes,
 			MealPeriodMinutes: roster.MealPeriodFloorMinutes,
 			NightWindow:       roster.DailyWindow{Start: roster.NightWindowStart, End: roster.NightWindowEnd}.String(),
@@ -136,6 +146,12 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 	s.store.Read(func(register *roster.Register) {
 		out.Shop = register.Shop
 		out.Policy = register.Policy
+		out.RestDayRatesMissing = register.Policy.RestDayRatesMissing()
+		for _, shift := range register.Shifts {
+			if shift.RestDay && shift.Holiday != roster.NotHoliday {
+				out.HolidayRestDays++
+			}
+		}
 		out.Agents = append(out.Agents, register.Agents...)
 		out.Clients = append(out.Clients, register.Clients...)
 		out.Teams = register.Teams()
@@ -585,6 +601,14 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	if err := s.store.Write(func(register *roster.Register) error {
 		if in.Policy != nil {
 			candidate := in.Policy.Normalise()
+			// Left out or blank means "as it was", so saving another setting
+			// neither takes these two rates nor drops them.
+			if candidate.SpecialRestDayBP == 0 {
+				candidate.SpecialRestDayBP = register.Policy.SpecialRestDayBP
+			}
+			if candidate.HolidayRestDayBP == 0 {
+				candidate.HolidayRestDayBP = register.Policy.HolidayRestDayBP
+			}
 			if err := candidate.Validate(); err != nil {
 				return err
 			}
@@ -597,6 +621,19 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 			register.Shop = *in.Shop
 		}
 		register.Normalise()
+		return nil
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	s.handleState(w, r)
+}
+
+// handleTakeRestDayRates puts the missing rest-day rates into an older file, on
+// the shop's say-so.
+func (s *Server) handleTakeRestDayRates(w http.ResponseWriter, r *http.Request) {
+	if err := s.store.Write(func(register *roster.Register) error {
+		register.Policy = register.Policy.TakeRestDayRates()
 		return nil
 	}); err != nil {
 		writeError(w, http.StatusBadRequest, err)

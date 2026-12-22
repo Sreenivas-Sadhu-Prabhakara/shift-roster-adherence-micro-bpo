@@ -46,7 +46,7 @@ Micro-BPOs, virtual-assistant shops and small outsourced support or back-office 
 
 ## The named rules it implements
 
-Every statutory figure is a **minimum** and every one is an editable setting. Your own agreement may pay more and often does; it cannot pay less, and the tool refuses a figure below the floor rather than quietly calculating with it. All from the **Labor Code of the Philippines (Presidential Decree No. 442, as amended)**.
+Every statutory figure is a **minimum** and every one is an editable setting. Your own agreement may pay more and often does; it cannot pay less, and the tool refuses a figure below the floor rather than quietly calculating with it. All from the **Labor Code of the Philippines (Presidential Decree No. 442, as amended)** unless the row names another source.
 
 | What the tool does with it | The rule |
 | --- | --- |
@@ -56,7 +56,9 @@ Every statutory figure is a **minimum** and every one is an editable setting. Yo
 | Overtime at least +25%, or +30% on a rest day or holiday | **Article 87** — work beyond eight hours plus at least twenty-five per cent; overtime on a rest day or holiday is that day's rate plus at least thirty per cent |
 | Seven shifts in a row with no clear day raises a warning | **Article 91** — a rest period of not less than twenty-four consecutive hours after every six consecutive normal work days |
 | Rest-day and special-day hours at least +30% | **Article 93** — work on a scheduled rest day or a special day, plus at least thirty per cent |
+| A special day that is also the rest day at least +50%: 150% for the first eight hours, 150% x 130% = 195% past them | **Article 93(c)** and article 87 ([text of the Code](https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html), read 22 December 2026); long-standing, no start date |
 | Regular-holiday hours at least +100% | **Article 94** — work on a regular holiday is paid twice the regular rate |
+| A regular holiday that is also the rest day at least +30% on top of the holiday rate: 200% x 130% = 260% for the first eight hours, 260% x 130% = 338% past them | DOLE's holiday pay rules ([advisory for 2025, as reported](https://newsinfo.inquirer.net/2018824/dole-releases-pay-rules-for-2025-holidays-special-days); [DOLE Bureau of Working Conditions slides](https://cda.gov.ph/wp-content/uploads/2019/07/coopsday-DOLE-BWC-FAQs-on-Labor-Standards.pdf)), read 22 December 2026; long-standing, no start date |
 
 The grace windows, the adherence target and the reporting interval have **no statutory basis at all**; they are management practice and the settings say so. None of them ever reduces the minutes that feed pay.
 
@@ -114,13 +116,18 @@ The log is **append-only**: nothing in it is ever edited and nothing is ever del
 - **It is not payroll.** Minute counts and an indicative amount at the rates you enter. No payslips, no 13th-month pay, no SSS, PhilHealth, Pag-IBIG or withholding tax, no payroll periods.
 - **It ships no holiday calendar.** Regular holidays and special non-working days are proclaimed yearly; a stale list would be worse than none. Each shift carries a flag you set.
 - **It does not know your wage order** or your region's minimum wage, and will not check a rate against one.
-- **Where a special day falls on a rest day** it applies the higher of the two premiums and says so, rather than inventing a combined rate. Those combined figures are set out in the DOLE handbook.
+- **It does not ask your headcount.** Holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers. The tool prices every shift flagged as a regular holiday at the holiday rate, whoever the employer is.
+- **It prices hours worked.** The day's wage owed for a regular holiday nobody worked is not in its figures.
 - **It does not watch anybody.** No screenshots, no keystroke counting, no activity monitoring. It records clock-ins somebody entered, and nothing else.
 - **It does not forecast.** No Erlang calculation, no volume model, no shift optimiser.
 - **A monthly salary needs a divisor** that varies by employer, so enter your own daily equivalent rather than have the tool guess one.
 - **The figures are only as good as the clockings.** A shift nobody logged into reads as an absence whether or not it was worked, and the tool says so rather than filling the gap in.
 
 This is a tool, not legal advice. Check the current DOLE handbook and your own arrangement before any figure here reaches a payslip.
+
+## If you used this tool before 22 December 2026
+
+It priced a special day on the rest day at the higher of the two single-day premiums (130%) and a regular holiday on the rest day at the holiday rate alone (200%). Both were below the minimum. Your roster, log and settings open unchanged and those shifts still come to the same amount until you press **Use these rates**. Until then every screen says so, the payroll view counts the shifts affected, and the payroll CSV marks them in a new last column, `rest_day_rate_missing`. Amounts are worked out afresh each time, so after you press it earlier shifts come out higher too: compare them with what you paid.
 
 ## How it is built
 

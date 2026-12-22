@@ -35,6 +35,18 @@ const (
 	// rate, that is the regular wage plus one hundred per cent.
 	// Labor Code, Article 94.
 	RegularHolidayFloorBP = 10000
+	// SpecialRestDayFloorBP is work on a special day that is also the
+	// scheduled rest day: the regular wage plus at least fifty per cent.
+	// Labor Code, Article 93(c); long-standing, no start date.
+	// https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html
+	SpecialRestDayFloorBP = 5000
+	// HolidayRestDayFloorBP is work on a regular holiday that is also the
+	// scheduled rest day: at least thirty per cent more on top of the holiday
+	// rate, so 200% x 130% = 260%. Long-standing; set out in DOLE's holiday
+	// pay rules rather than in the text of Article 94.
+	// https://newsinfo.inquirer.net/2018824/dole-releases-pay-rules-for-2025-holidays-special-days
+	// https://cda.gov.ph/wp-content/uploads/2019/07/coopsday-DOLE-BWC-FAQs-on-Labor-Standards.pdf
+	HolidayRestDayFloorBP = 3000
 	// NormalDayFloorMinutes is the normal hours of work: not exceeding eight
 	// hours a day. Labor Code, Article 83.
 	NormalDayFloorMinutes = 8 * 60
@@ -88,6 +100,32 @@ type Policy struct {
 	RestDayPremiumBP  int `json:"restDayPremiumBp"`
 	SpecialDayBP      int `json:"specialDayBp"`
 	RegularHolidayBP  int `json:"regularHolidayBp"`
+
+	// SpecialRestDayBP is the premium when a special day falls on the rest
+	// day; HolidayRestDayBP is what a regular holiday on the rest day adds on
+	// top of the holiday rate. A file saved before 22 December 2026 has
+	// neither. They then stay at nought, those days keep the amount they
+	// always came to, and the interface asks the shop to take the figures.
+	SpecialRestDayBP int `json:"specialRestDayBp"`
+	HolidayRestDayBP int `json:"holidayRestDayBp"`
+}
+
+// RestDayRatesMissing reports whether the file predates the rates for a
+// special day or a regular holiday that falls on the rest day.
+func (p Policy) RestDayRatesMissing() bool {
+	return p.SpecialRestDayBP <= 0 || p.HolidayRestDayBP <= 0
+}
+
+// TakeRestDayRates fills in whichever of those two rates is missing with the
+// statutory floor and leaves every other setting as it is.
+func (p Policy) TakeRestDayRates() Policy {
+	if p.SpecialRestDayBP <= 0 {
+		p.SpecialRestDayBP = SpecialRestDayFloorBP
+	}
+	if p.HolidayRestDayBP <= 0 {
+		p.HolidayRestDayBP = HolidayRestDayFloorBP
+	}
+	return p
 }
 
 // DefaultPolicy is the statutory floors and the conventional reporting choices.
@@ -110,12 +148,15 @@ func DefaultPolicy() Policy {
 		RestDayPremiumBP:        RestDayPremiumFloorBP,
 		SpecialDayBP:            RestDayPremiumFloorBP,
 		RegularHolidayBP:        RegularHolidayFloorBP,
+		SpecialRestDayBP:        SpecialRestDayFloorBP,
+		HolidayRestDayBP:        HolidayRestDayFloorBP,
 	}
 }
 
 // Normalise fills in anything a data file left empty with the default, so an
 // older file or a hand-edited one cannot produce a zero rate that quietly pays
-// nobody their night differential.
+// nobody their night differential. The two rest-day-on-a-holiday rates are left
+// at nought on purpose: filling them in here would change saved pay silently.
 func (p Policy) Normalise() Policy {
 	d := DefaultPolicy()
 	if p.HomeZone == "" {
@@ -225,6 +266,22 @@ func (p Policy) Validate() error {
 		if r.value < r.floor {
 			return fmt.Errorf("%s is %s, below the %s the Labor Code sets as the minimum",
 				r.name, Percent(r.value), Percent(r.floor))
+		}
+	}
+	// Nought is allowed for these two: it means the file predates them.
+	for _, r := range []struct {
+		name  string
+		value int
+		floor int
+	}{
+		{"the premium for a special day on a rest day", p.SpecialRestDayBP, SpecialRestDayFloorBP},
+		{"the premium for a regular holiday on a rest day", p.HolidayRestDayBP, HolidayRestDayFloorBP},
+	} {
+		if r.value < 0 || r.value > 100000 {
+			return fmt.Errorf("%s runs from 0 to 1000 per cent", r.name)
+		}
+		if r.value > 0 && r.value < r.floor {
+			return fmt.Errorf("%s is %s, below the %s minimum", r.name, Percent(r.value), Percent(r.floor))
 		}
 	}
 	return nil

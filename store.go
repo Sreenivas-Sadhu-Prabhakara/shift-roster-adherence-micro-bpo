@@ -48,6 +48,9 @@ func OpenStore(path string) (*Store, error) {
 		return s, nil
 	}
 	loaded := roster.New()
+	// A file from before these two rates existed must read as having none, not
+	// as having today's defaults, or its saved pay would change unannounced.
+	loaded.Policy.SpecialRestDayBP, loaded.Policy.HolidayRestDayBP = 0, 0
 	if err := json.Unmarshal(raw, loaded); err != nil {
 		return nil, fmt.Errorf("the data file %s is not valid JSON: %w", absolute, err)
 	}

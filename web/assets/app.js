@@ -277,8 +277,8 @@
         var day = el("td");
         if (shift.holiday === "regular") day.appendChild(chip("regular holiday", "amber"));
         else if (shift.holiday === "special") day.appendChild(chip("special day", "amber"));
-        else if (shift.restDay) day.appendChild(chip("rest day", "amber"));
-        else day.appendChild(chip("ordinary", "grey"));
+        if (shift.restDay) day.appendChild(chip("rest day", "amber"));
+        else if (!shift.holiday) day.appendChild(chip("ordinary", "grey"));
         if (row.warning) day.appendChild(chip("clocks: " + row.warning, "red"));
         tr.appendChild(day);
 
@@ -551,6 +551,9 @@
       $("pay-empty").hidden = data.rows.some(function (r) { return r.payableMinutes > 0; });
 
       var t = data.totals;
+      $("pay-outdated").hidden = !t.outOfDate;
+      $("pay-outdated").textContent = t.outOfDate + " shift(s) below fell on a holiday or special day that was also the rest day, " +
+        "and are priced without the higher rate for that. The total is too low.";
       var strip = $("pay-counts");
       clear(strip);
       [["Hours worked", hours(t.payableMinutes), "grey"], ["Ordinary", hours(t.ordinaryMinutes), "grey"],
@@ -815,6 +818,8 @@
     $("p-rest").value = p.restDayPremiumBp / 100;
     $("p-special").value = p.specialDayBp / 100;
     $("p-holiday").value = p.regularHolidayBp / 100;
+    $("p-special-rest").value = p.specialRestDayBp ? p.specialRestDayBp / 100 : "";
+    $("p-holiday-rest").value = p.holidayRestDayBp ? p.holidayRestDayBp / 100 : "";
     $("p-night-from").value = p.nightWindow.start;
     $("p-night-to").value = p.nightWindow.end;
     $("p-day").value = p.normalDayMinutes;
@@ -831,7 +836,37 @@
     $("floor-rest").textContent = "art. 93 · min " + pct(f.restDayPremiumBp);
     $("floor-special").textContent = "art. 93 · min " + pct(f.restDayPremiumBp);
     $("floor-holiday").textContent = "art. 94 · min " + pct(f.regularHolidayBp);
+    $("floor-special-rest").textContent = "art. 93(c) · min " + pct(f.specialRestDayBp);
+    $("floor-holiday-rest").textContent = "DOLE holiday pay rules · min " + pct(f.holidayRestDayBp);
     $("floor-day").textContent = "art. 83 · max " + hours(f.normalDayMinutes);
+  }
+
+  /* A file saved before 22 December 2026 has no rate for a holiday or special
+     day on the rest day. Nothing changes until the shop presses the button. */
+  function renderOutdated() {
+    var box = $("outdated");
+    clear(box);
+    if (!state.restDayRatesMissing) return;
+    var f = state.floors;
+    var card = el("div", "flash");
+    card.appendChild(el("p", null,
+      "Your saved settings have no rate for a holiday or special day that is also the agent's rest day, so those shifts are priced too low. " +
+      "The minimum is " + pct(10000 + f.specialRestDayBp) + " of the rate for a special day on the rest day (this tool used the higher of the two single-day premiums) and " +
+      pct((10000 + f.regularHolidayBp) * (10000 + f.holidayRestDayBp) / 10000) + " for a regular holiday on the rest day (this tool used the holiday rate alone). " +
+      "This was always the rule; this tool left it out until 22 December 2026, so check what you have already paid. " +
+      "Shifts on the roster marked as both: " + state.holidayRestDays + "."));
+    var buttons = el("div", "btnrow");
+    var button = el("button", "btn ghost", "Use these rates");
+    button.type = "button";
+    button.addEventListener("click", function () {
+      api("POST", "/api/settings/rest-day-rates").then(function () {
+        flash("Saved. Shifts on a holiday or special day that is also the rest day now use the higher rate, earlier ones included.", "ok");
+        return reload();
+      }).catch(function (err) { flash(err.message, "bad"); });
+    });
+    buttons.appendChild(button);
+    card.appendChild(buttons);
+    box.appendChild(card);
   }
 
   function saveSettings() {
@@ -854,7 +889,9 @@
         restDayOvertimeBp: Math.round(parseFloat($("p-restot").value) * 100) || 0,
         restDayPremiumBp: Math.round(parseFloat($("p-rest").value) * 100) || 0,
         specialDayBp: Math.round(parseFloat($("p-special").value) * 100) || 0,
-        regularHolidayBp: Math.round(parseFloat($("p-holiday").value) * 100) || 0
+        regularHolidayBp: Math.round(parseFloat($("p-holiday").value) * 100) || 0,
+        specialRestDayBp: Math.round(parseFloat($("p-special-rest").value) * 100) || 0,
+        holidayRestDayBp: Math.round(parseFloat($("p-holiday-rest").value) * 100) || 0
       }
     };
     api("PUT", "/api/settings", payload).then(function () {
@@ -943,6 +980,7 @@
       refreshSelects();
       renderPeople();
       renderSettings();
+      renderOutdated();
       return renderCurrent();
     });
   }

@@ -98,7 +98,7 @@ func WritePayrollCSV(w io.Writer, rows []ShiftPay) error {
 		"shift_id", "agent", "client", "date", "day_kind",
 		"payable_minutes", "ordinary_minutes", "overtime_minutes",
 		"night_minutes", "night_ordinary_minutes", "night_overtime_minutes",
-		"amount_php", "priced",
+		"amount_php", "priced", "rest_day_rate_missing",
 	}); err != nil {
 		return err
 	}
@@ -111,7 +111,7 @@ func WritePayrollCSV(w io.Writer, rows []ShiftPay) error {
 			r.ShiftID, r.AgentID, r.ClientID, r.Date.String(), r.DayKind,
 			strconv.Itoa(r.PayableMinutes), strconv.Itoa(r.OrdinaryMinutes), strconv.Itoa(r.OvertimeMinutes),
 			strconv.Itoa(r.NightMinutes), strconv.Itoa(r.NightOrdinaryMinutes), strconv.Itoa(r.NightOvertimeMinutes),
-			amount, yesNo(r.Priced),
+			amount, yesNo(r.Priced), yesNo(r.OutOfDate),
 		}); err != nil {
 			return err
 		}

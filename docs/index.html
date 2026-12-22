@@ -54,7 +54,7 @@
     <p>Micro-BPOs, virtual-assistant shops, small outsourced support and back-office teams in the <strong>Philippines</strong> — the ten-to-fifty-seat operations where the ops lead is also the person who runs payroll, staffing a handful of clients across Manila, Sydney, London and the American time zones.</p>
 
     <h2>The rules it implements</h2>
-    <p>Every statutory figure below is a <strong>minimum</strong>, and every one of them is an editable setting in the tool. Your own collective agreement or company policy may pay more and often does; it cannot pay less, and the tool refuses a figure below the floor rather than quietly calculating with it. The figures here come from the <strong>Labor Code of the Philippines (Presidential Decree No. 442, as amended)</strong>.</p>
+    <p>Every statutory figure below is a <strong>minimum</strong>, and every one of them is an editable setting in the tool. Your own collective agreement or company policy may pay more and often does; it cannot pay less, and the tool refuses a figure below the floor rather than quietly calculating with it. The figures here come from the <strong>Labor Code of the Philippines (Presidential Decree No. 442, as amended)</strong> unless the row names another source.</p>
 
     <table class="breakdown">
       <thead><tr><th>What the tool does with it</th><th>The rule</th></tr></thead>
@@ -65,11 +65,13 @@
         <tr><td>Overtime is paid at least 25% more, or 30% on a rest day or holiday</td><td><strong>Article 87</strong> — work beyond eight hours is paid the regular wage plus at least twenty-five per cent; overtime on a rest day or holiday is that day's rate plus at least thirty per cent</td></tr>
         <tr><td>Seven shifts in a row with no clear day between them raises a warning</td><td><strong>Article 91</strong> — a rest period of not less than twenty-four consecutive hours after every six consecutive normal work days</td></tr>
         <tr><td>Rest-day and special-day hours carry at least 30% more</td><td><strong>Article 93</strong> — work on a scheduled rest day or a special day, plus at least thirty per cent</td></tr>
+        <tr><td>A special day that is also the rest day carries at least 50% more: 150%, then 195% past eight hours</td><td><strong>Article 93(c)</strong> and article 87 (<a href="https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html">text of the Code</a>)</td></tr>
         <tr><td>Regular-holiday hours carry at least 100% more</td><td><strong>Article 94</strong> — work on a regular holiday is paid twice the regular rate</td></tr>
+        <tr><td>A regular holiday that is also the rest day carries at least 30% more on top of that: 260%, then 338% past eight hours</td><td><strong>DOLE's holiday pay rules</strong> (<a href="https://newsinfo.inquirer.net/2018824/dole-releases-pay-rules-for-2025-holidays-special-days">advisory for 2025, as reported</a>; <a href="https://cda.gov.ph/wp-content/uploads/2019/07/coopsday-DOLE-BWC-FAQs-on-Labor-Standards.pdf">DOLE slides</a>)</td></tr>
       </tbody>
     </table>
 
-    <p><strong>What the tool deliberately does not know.</strong> It ships <em>no list of holiday dates</em>. The regular holidays and special non-working days are proclaimed yearly and a stale list would be worse than none, so each shift carries a flag the ops lead sets. It does not know your wage order, your region's minimum wage, or whether your shop has a collective agreement. Where a special day falls on a rest day it applies the higher of the two premiums and says so, rather than inventing a combined rate — the combined figures for those cases are set out in the DOLE handbook, which is where you should read them.</p>
+    <p><strong>What the tool deliberately does not know.</strong> It ships <em>no list of holiday dates</em>. The regular holidays and special non-working days are proclaimed yearly and a stale list would be worse than none, so each shift carries a flag the ops lead sets. It does not know your wage order, your region's minimum wage, or whether your shop has a collective agreement. Nor does it ask your headcount: holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers, and the tool prices every shift flagged as a regular holiday at the holiday rate all the same.</p>
 
     <h3>What has no legal basis at all, and says so</h3>
     <p>The late grace window, the early-logout grace, the adherence target and the reporting interval are <strong>management practice</strong>, not law. The tool labels them that way in the settings. None of them ever reduces the minutes that feed pay: a late login costs adherence, which is a measure of how the shop is running, and the hours worked are the hours worked.</p>

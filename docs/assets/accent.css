@@ -1,1 +1,3 @@
 :root{--tool:#4338ca}
+/* the title bar is 10px too wide for a 390px phone at the shared spacing */
+@media (max-width:480px){.topbar .wrap{gap:8px}.themer{margin-left:0}}

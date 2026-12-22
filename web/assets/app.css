@@ -13,6 +13,11 @@
 .flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
 .flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
 
+/* saved settings with a rate missing */
+#outdated:not(:empty) { margin-top: 18px; }
+#outdated p { margin: 0; }
+#outdated .flash { border-left: 3px solid var(--warn); }
+
 .empty { font-size: .9rem; color: var(--ink-3); }
 .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .btn:disabled:hover { filter: none; }
@@ -55,7 +60,7 @@ a.btn { text-decoration: none; display: inline-block; }
   border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3);
   font-weight: 400; }
 .basis.statute { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
-.basis.convention { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+.basis.convention { color: var(--ink-2); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
 
 /* tables */
 .tablewrap { overflow-x: auto; }

@@ -55,6 +55,8 @@
     </div>
   </div>
 
+  <div id="outdated" role="region" aria-label="Settings that are out of date"></div>
+
   <nav class="tabs seg" aria-label="Sections">
     <button type="button" data-tab="today" aria-pressed="true">Today</button>
     <button type="button" data-tab="roster" aria-pressed="false">Roster</button>
@@ -211,6 +213,7 @@
   <!-- ───────── payroll ───────── -->
   <section class="card panel" id="panel-payroll" hidden>
     <h2>Night differential and overtime</h2>
+    <p class="flash" id="pay-outdated" data-level="bad" hidden></p>
     <div class="counts" id="pay-counts"></div>
     <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="pay-table">
@@ -415,6 +418,17 @@
         <div class="inp has-suf"><input type="number" id="p-holiday" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
       </div>
     </div>
+    <div class="row2">
+      <div class="field">
+        <label for="p-special-rest">Special day on the rest day <span class="basis statute" id="floor-special-rest"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-special-rest" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="p-holiday-rest">Regular holiday on the rest day, on top of the holiday rate <span class="basis statute" id="floor-holiday-rest"></span></label>
+        <div class="inp has-suf"><input type="number" id="p-holiday-rest" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <p class="hint">Holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers. This tool does not ask your headcount: it prices every shift flagged as a regular holiday at the holiday rate.</p>
     <div class="row3">
       <div class="field">
         <label for="p-night-from">Night window starts <span class="basis statute">art. 86</span></label>

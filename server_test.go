@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -428,4 +430,56 @@ func TestNoOutboundReferencesInTheInterface(t *testing.T) {
 			}
 		}
 	}
+}
+
+// A file saved before 22 December 2026 has no rate for a holiday on a rest day.
+// It opens, comes to the same money and says what is missing; the shop takes
+// the rates with one action, and saving another setting does not do it for it.
+func TestAnOlderFileKeepsItsAmountsUntilTheRatesAreTaken(t *testing.T) {
+	s := testServer(t)
+	seedShop(t, s)
+	mustDo(t, s, "PUT", "/api/shift", `{"id":"s00001","agentId":"mika","clientId":"acme","date":"2026-01-15","start":"22:00","minutes":480,"zone":"Asia/Manila","breaks":[],"restDay":true,"holiday":"regular","published":true}`)
+	clockAt(t, s, "login", "mika", "2026-01-15 22:00")
+	clockAt(t, s, "logout", "mika", "2026-01-16 06:00")
+
+	raw, err := os.ReadFile(s.store.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := regexp.MustCompile(`,\s*"(specialRestDayBp|holidayRestDayBp)": \d+`).ReplaceAll(raw, nil)
+	if strings.Contains(string(old), "RestDayBp\"") {
+		t.Fatalf("the two rates were not taken out of the file:\n%s", old)
+	}
+	path := filepath.Join(t.TempDir(), "old.json")
+	if err := os.WriteFile(path, old, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if s.store, err = OpenStore(path); err != nil {
+		t.Fatal(err)
+	}
+
+	check := func(when string, total roster.Centavos, missing bool) {
+		t.Helper()
+		pay := decode[struct {
+			Totals roster.PayTotals `json:"totals"`
+		}](t, mustDo(t, s, "GET", "/api/pay?from=2026-01-15&to=2026-01-15", ""))
+		state := decode[stateResponse](t, mustDo(t, s, "GET", "/api/state", ""))
+		if pay.Totals.Total != total || (pay.Totals.OutOfDate == 1) != missing || state.RestDayRatesMissing != missing || state.HolidayRestDays != 1 {
+			t.Fatalf("%s: total %s, %d out of date, rates missing %t, %d such shifts; want %s and %t",
+				when, pay.Totals.Total, pay.Totals.OutOfDate, state.RestDayRatesMissing, state.HolidayRestDays, total, missing)
+		}
+		csv := mustDo(t, s, "GET", "/api/payroll.csv?from=2026-01-15&to=2026-01-15", "").Body.String()
+		if strings.Contains(csv, ",yes,yes\n") != missing {
+			t.Fatalf("%s: the export does not say whether the rate is missing:\n%s", when, csv)
+		}
+	}
+	// 800.00 x 200%, and 10% of that for eight night hours.
+	check("as opened", 160000+16000, true)
+	mustDo(t, s, "PUT", "/api/settings", `{"policy":{"lateGraceMinutes":3}}`)
+	check("after another setting is saved", 160000+16000, true)
+	mustDo(t, s, "POST", "/api/settings/rest-day-rates", "")
+	// 800.00 x 260%, and 10% of that.
+	check("after the rates are taken", 208000+20800, false)
+	mustDo(t, s, "PUT", "/api/settings", `{"policy":{"lateGraceMinutes":4}}`)
+	check("after a page from before the update saves", 208000+20800, false)
 }
