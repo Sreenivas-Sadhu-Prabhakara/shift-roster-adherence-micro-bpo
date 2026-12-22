@@ -114,6 +114,9 @@ type Adherence struct {
 	WithinGrace    bool   `json:"withinGrace"`
 	BreakMinutes   int    `json:"breakMinutes"`
 	PayableMinutes int    `json:"payableMinutes"`
+	// EarlierMinutes is what the agent had already worked that working day on
+	// other shifts. It only moves the start of overtime.
+	EarlierMinutes int `json:"earlierMinutes"`
 
 	// Payable is the actual worked time that feeds the payroll figures: logged
 	// in, less the breaks that are not inside a paid scheduled break.

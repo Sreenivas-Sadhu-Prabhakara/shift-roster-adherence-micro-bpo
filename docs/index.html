@@ -188,7 +188,7 @@ go test ./...</pre>
     <h2>Scope and accuracy — what it does not do</h2>
     <ul>
       <li><strong>It is not payroll.</strong> It produces minute counts and an indicative amount at the rates you enter. It has no payslips, no 13th-month pay, no SSS, PhilHealth, Pag-IBIG or withholding tax, and no idea what your payroll period is.</li>
-      <li><strong>It ships no holiday calendar.</strong> Regular holidays and special non-working days are proclaimed yearly. Each shift carries a flag you set.</li>
+      <li><strong>It ships no holiday calendar.</strong> Regular holidays and special non-working days are proclaimed yearly. Each shift carries a flag you set, and it covers the whole shift: a night that runs into a holiday is entered as two shifts that meet at midnight.</li>
       <li><strong>It does not know your wage order</strong> or the minimum wage in your region, and it will not check a rate against one.</li>
       <li><strong>It does not watch anybody.</strong> There is no screenshot capture, no keystroke counting, no activity monitoring. It records clock-ins that somebody entered, and nothing else.</li>
       <li><strong>It does not forecast.</strong> There is no Erlang calculation, no volume model and no shift optimiser. It tells you what you rostered and what happened.</li>

@@ -277,10 +277,7 @@ func PriceShift(a Adherence, shift Shift, rate Rate, policy Policy) (ShiftPay, e
 
 	// Which minutes are overtime: the ones past the normal working day, taken
 	// from the end of the day's work.
-	overtimeMinutes := out.PayableMinutes - policy.NormalDayMinutes
-	if overtimeMinutes < 0 {
-		overtimeMinutes = 0
-	}
+	overtimeMinutes := min(out.PayableMinutes, max(0, a.EarlierMinutes+out.PayableMinutes-policy.NormalDayMinutes))
 	overtime := lastMinutes(payable, overtimeMinutes)
 	ordinary := payable.Subtract(overtime)
 	out.OvertimeMinutes = overtime.Total()

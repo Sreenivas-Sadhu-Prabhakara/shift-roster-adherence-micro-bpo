@@ -351,6 +351,15 @@
     window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
   }
 
+  /* The kind of day belongs to the date, and the rest day to the agent and the
+     date, so neither may outlive a change to them. */
+  function dayChanged(event) {
+    if (event.target.id === "s-date") $("s-holiday").value = "";
+    var agent = state.agents.filter(function (a) { return a.id === $("s-agent").value; })[0];
+    var known = agent && agent.restDay !== null && agent.restDay !== undefined && $("s-date").value;
+    $("s-restday").checked = !!known && new Date($("s-date").value + "T00:00:00Z").getUTCDay() === agent.restDay;
+  }
+
   function clearShiftForm() {
     editingShift = null;
     $("s-editing").textContent = "";
@@ -528,6 +537,7 @@
 
   function renderPay() {
     var body = $("pay-table").querySelector("tbody");
+    var names = Array.from($("pay-table").querySelectorAll("th"), function (th) { return th.textContent; });
     return api("GET", "/api/pay" + query()).then(function (data) {
       payRows = data.rows;
       clear(body);
@@ -545,7 +555,11 @@
         cell(tr, hours(row.nightOvertimeMinutes), "num");
         var amount = el("td", "num", row.priced ? peso(row.total) : "no rate on file");
         tr.appendChild(amount);
-        tr.addEventListener("click", function () { showPayDetail(index); });
+        names.forEach(function (name, i) { tr.children[i].setAttribute("data-label", name); });
+        tr.addEventListener("click", function () {
+          showPayDetail(index);
+          $("pay-detail").scrollIntoView({ block: "center" });
+        });
         body.appendChild(tr);
       });
       $("pay-empty").hidden = data.rows.some(function (r) { return r.payableMinutes > 0; });
@@ -992,6 +1006,8 @@
     ["f-from", "f-to", "f-agent", "f-client"].forEach(function (id) {
       $(id).addEventListener("change", renderCurrent);
     });
+    $("s-date").addEventListener("change", dayChanged);
+    $("s-agent").addEventListener("change", dayChanged);
     $("s-save").addEventListener("click", saveShift);
     $("s-clear").addEventListener("click", clearShiftForm);
     $("s-client").addEventListener("change", function () {

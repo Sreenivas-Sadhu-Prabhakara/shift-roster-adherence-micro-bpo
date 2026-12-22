@@ -50,7 +50,7 @@ Every statutory figure is a **minimum** and every one is an editable setting. Yo
 
 | What the tool does with it | The rule |
 | --- | --- |
-| Hours past eight in a day are overtime | **Article 83** — normal hours of work shall not exceed eight hours a day |
+| Hours past eight in a day are overtime, over all of the agent's shifts that day | **Article 83** — normal hours of work shall not exceed eight hours a day |
 | The default unpaid meal break on a shift | **Article 85** — not less than sixty minutes time-off for the regular meal |
 | Night minutes counted 22:00–06:00, paid at least 10% more | **Article 86** — a night shift differential of not less than ten per cent of the regular wage for each hour worked between ten o'clock in the evening and six o'clock in the morning |
 | Overtime at least +25%, or +30% on a rest day or holiday | **Article 87** — work beyond eight hours plus at least twenty-five per cent; overtime on a rest day or holiday is that day's rate plus at least thirty per cent |
@@ -116,7 +116,9 @@ The log is **append-only**: nothing in it is ever edited and nothing is ever del
 - **It is not payroll.** Minute counts and an indicative amount at the rates you enter. No payslips, no 13th-month pay, no SSS, PhilHealth, Pag-IBIG or withholding tax, no payroll periods.
 - **It ships no holiday calendar.** Regular holidays and special non-working days are proclaimed yearly; a stale list would be worse than none. Each shift carries a flag you set.
 - **It does not know your wage order** or your region's minimum wage, and will not check a rate against one.
-- **It does not ask your headcount.** Holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers. The tool prices every shift flagged as a regular holiday at the holiday rate, whoever the employer is.
+- **It does not ask your headcount.** Holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers. The tool prices every shift flagged as a regular holiday at the holiday rate, whoever the employer is. In the same way, retail and service establishments that regularly employ five workers or fewer do not owe the night differential ([note](https://laborlaw.ph/night-shift-differential/), read 22 December 2026), and the tool adds it all the same.
+- **The kind of day covers the whole shift.** A night that runs into or out of a holiday or a rest day has to be entered as two shifts that meet at midnight, each marked for its own day. One login is divided between them, and overtime still counts past eight hours in all.
+- **Work nobody rostered** is added to the agent's nearest shift within a day, and left out of every report when there is none.
 - **It prices hours worked.** The day's wage owed for a regular holiday nobody worked is not in its figures.
 - **It does not watch anybody.** No screenshots, no keystroke counting, no activity monitoring. It records clock-ins somebody entered, and nothing else.
 - **It does not forecast.** No Erlang calculation, no volume model, no shift optimiser.
@@ -126,6 +128,8 @@ The log is **append-only**: nothing in it is ever edited and nothing is ever del
 This is a tool, not legal advice. Check the current DOLE handbook and your own arrangement before any figure here reaches a payslip.
 
 ## If you used this tool before 22 December 2026
+
+**Its totals were too high for anybody who worked on consecutive days.** An agent's clockings were counted for every shift up to a day either side, so four eight-hour nights came to 56 hours instead of 32, and a missed shift between two worked ones was not shown as an absence. A night on the last day of a period was also paid again in the next one. Your roster and log are unchanged and are now counted once, so amounts and adherence come out different from what you exported before: compare them with what you paid. Hours for two clients on one day now add up towards the same eight.
 
 It priced a special day on the rest day at the higher of the two single-day premiums (130%) and a regular holiday on the rest day at the holiday rate alone (200%). Both were below the minimum. Your roster, log and settings open unchanged and those shifts still come to the same amount until you press **Use these rates**. Until then every screen says so, the payroll view counts the shifts affected, and the payroll CSV marks them in a new last column, `rest_day_rate_missing`. Amounts are worked out afresh each time, so after you press it earlier shifts come out higher too: compare them with what you paid.
 

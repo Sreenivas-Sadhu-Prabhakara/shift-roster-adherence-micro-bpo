@@ -122,7 +122,7 @@ table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
 .sheet h3 { margin: 0 0 3px; font-size: 1rem; }
 .sheet .where2 { font-size: .84rem; color: var(--ink-3); margin: 0 0 10px; }
 .sheet table { min-width: 0; }
-.sheet .cite2 { font-size: .78rem; color: var(--ink-3); }
+.sheet .cite2 { display: block; font-size: .78rem; color: var(--ink-3); }
 
 .toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 0 0 14px; }
 .toggles label { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; color: var(--ink-2);
@@ -149,8 +149,20 @@ input[type=date], input[type=time], input[type=datetime-local] {
   .brand .tag { display: none; }
 }
 
+@media screen and (max-width: 760px) {
+  /* The amount is the last of nine columns: one labelled line per figure. */
+  table.stack { min-width: 0; }
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody, table.stack tr { display: block; }
+  table.stack tr { padding: 8px 0; border-bottom: 1px solid var(--line-2); }
+  table.stack td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 4px; border: none; }
+  table.stack td::before { content: attr(data-label); font-family: var(--sans); color: var(--ink-3); }
+}
+
 @media print {
-  .tabs, .flash, .siteline, .btnrow, .toggles { display: none; }
+  .tabs, .flash:not(#pay-outdated), .siteline, .btnrow, .toggles { display: none; }
+  .tablewrap { overflow: visible; }
+  table.board { min-width: 0; font-size: .72rem; }
   .panel { border: none; padding: 0; margin: 0; }
   .sheet { break-inside: avoid; }
   .hero .lede, .hero .who { display: none; }

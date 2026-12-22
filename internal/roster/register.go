@@ -2,6 +2,7 @@ package roster
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -444,26 +445,66 @@ func (r *Register) Roster(f Filter) []ShiftWindow {
 	return out
 }
 
+// entriesFor is the entries that belong to one shift, and how many payable
+// minutes the agent already had that working day when it started. Shifts on the
+// same home date are one working day, and so is one that starts the minute the
+// last one ended, which is how a night is entered when a holiday begins at
+// midnight. Article 83's eight hours are a day's, not a roster row's.
+func (r *Register) entriesFor(w ShiftWindow, now Minute) (own []Event, earlier int) {
+	reach := Interval{From: w.Window.From - 2*MinutesPerDay, To: w.Window.To + 2*MinutesPerDay}
+	shifts := []ShiftWindow{}
+	for _, s := range r.Shifts {
+		if s.AgentID != w.Shift.AgentID || s.Date.Before(w.Shift.Date.AddDays(-4)) || s.Date.After(w.Shift.Date.AddDays(4)) {
+			continue
+		}
+		if other, err := s.Resolve(r.Home()); err == nil && !other.Window.Overlap(reach).Empty() {
+			shifts = append(shifts, other)
+		}
+	}
+	sort.SliceStable(shifts, func(a, b int) bool { return shifts[a].Window.From < shifts[b].Window.From })
+	which := slices.IndexFunc(shifts, func(o ShiftWindow) bool { return o.Shift.ID == w.Shift.ID })
+	if which < 0 {
+		return nil, 0
+	}
+	events := r.Log.LiveFor(w.Shift.AgentID, reach)
+	for i := which - 1; i >= 0; i-- {
+		before, after := shifts[i], shifts[i+1]
+		if before.HomeStartDate != after.HomeStartDate && before.Window.To != after.Window.From {
+			break
+		}
+		earlier += Measure(before, entriesOf(i, shifts, events), cutOffFor(before, now), r.Policy).PayableMinutes
+	}
+	return entriesOf(which, shifts, events), earlier
+}
+
+// cutOffFor is the end of a shift, or now while it is under way.
+func cutOffFor(w ShiftWindow, now Minute) Minute {
+	if now > 0 && now < w.Window.To {
+		return now
+	}
+	return w.Window.To
+}
+
 // Measure compares every selected roster row with the attendance log.
 func (r *Register) Measure(f Filter, now Minute) []Adherence {
 	out := []Adherence{}
 	for _, w := range r.Roster(f) {
-		cutOff := w.Window.To
-		if now > 0 && now < cutOff {
-			cutOff = now
-		}
-		events := r.Log.LiveFor(w.Shift.AgentID, w.Window)
-		out = append(out, Measure(w, events, cutOff, r.Policy))
+		events, earlier := r.entriesFor(w, now)
+		measured := Measure(w, events, cutOffFor(w, now), r.Policy)
+		measured.EarlierMinutes = earlier
+		out = append(out, measured)
 	}
 	return out
 }
 
-// Pay prices every selected roster row from what was actually worked.
+// Pay prices every selected roster row from what was actually worked. A shift
+// is paid in the period it starts in, so a night that ends on the first day of
+// the next period is not paid twice.
 func (r *Register) Pay(f Filter, now Minute) ([]ShiftPay, error) {
 	out := []ShiftPay{}
 	for _, a := range r.Measure(f, now) {
 		shift, ok := r.FindShift(a.ShiftID)
-		if !ok {
+		if !ok || !f.From.Zero() && a.Date.Before(f.From) {
 			continue
 		}
 		agent, _ := r.FindAgent(a.AgentID)
@@ -529,11 +570,8 @@ func (r *Register) ByAgent(f Filter, now Minute) ([]AgentLine, error) {
 func (r *Register) IntervalReport(f Filter, now Minute) []Bucket {
 	sets := [][]Bucket{}
 	for _, w := range r.Roster(f) {
-		cutOff := w.Window.To
-		if now > 0 && now < cutOff {
-			cutOff = now
-		}
-		events := r.Log.LiveFor(w.Shift.AgentID, w.Window)
+		cutOff := cutOffFor(w, now)
+		events, _ := r.entriesFor(w, now)
 		measured := Measure(w, events, cutOff, r.Policy)
 		sessions := BuildSessions(events, cutOff)
 		inSeat := sessions.LoggedIn.Subtract(sessions.Breaks)
@@ -591,11 +629,8 @@ func (r *Register) Coverage(clientID string, from, to Date, now Minute) ([]Cover
 	inSeat := []Intervals{}
 	for _, w := range r.Roster(Filter{From: from.AddDays(-1), To: to.AddDays(1), ClientID: clientID}) {
 		rostered = append(rostered, w.Paid)
-		cutOff := w.Window.To
-		if now > 0 && now < cutOff {
-			cutOff = now
-		}
-		sessions := BuildSessions(r.Log.LiveFor(w.Shift.AgentID, w.Window), cutOff)
+		events, _ := r.entriesFor(w, now)
+		sessions := BuildSessions(events, cutOffFor(w, now))
 		inSeat = append(inSeat, sessions.LoggedIn.Subtract(sessions.Breaks).Clip(w.Window))
 	}
 

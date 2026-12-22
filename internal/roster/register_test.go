@@ -336,3 +336,115 @@ func TestNormaliseRepairsAnOlderFile(t *testing.T) {
 		t.Fatalf("the log's sequence numbers were not repaired: %+v", r.Log)
 	}
 }
+
+// put rosters one of mika's shifts in Manila time.
+func put(t *testing.T, r *Register, client, start string, minutes int, change func(*Shift)) {
+	t.Helper()
+	s := Shift{AgentID: "mika", ClientID: client, Date: MustParseDate(start[:10]), Start: MustParseClock(start[11:]), Minutes: minutes, Zone: "Asia/Manila"}
+	if change != nil {
+		change(&s)
+	}
+	if _, err := r.PutShift(s); err != nil {
+		t.Fatalf("rostering %s: %v", start, err)
+	}
+}
+
+func clock(t *testing.T, r *Register, entries ...[2]string) {
+	t.Helper()
+	for _, e := range entries {
+		if _, err := r.Record(Event{Kind: EventKind(e[0]), AgentID: "mika", At: at(e[1])}, at(e[1])); err != nil {
+			t.Fatalf("recording %v: %v", e, err)
+		}
+	}
+}
+
+// Every worked minute counts for one shift. The published version counted each
+// night again on the nights either side of it, which nearly doubled a week.
+func TestHoursOnConsecutiveNightsAreCountedOnce(t *testing.T) {
+	r := seeded(t)
+	for _, day := range []string{"12", "13", "14", "15"} {
+		put(t, r, "", "2026-01-"+day+" 22:00", 480, nil)
+	}
+	clock(t, r,
+		[2]string{"login", "2026-01-12 22:20"}, [2]string{"logout", "2026-01-13 06:00"},
+		// Nobody on the 13th.
+		[2]string{"login", "2026-01-14 21:50"}, // never logged out
+		[2]string{"login", "2026-01-15 22:00"}, [2]string{"logout", "2026-01-16 08:00"})
+
+	rows := r.Measure(Filter{}, 0)
+	want := []struct {
+		payable, late int
+		absent, open  bool
+	}{{460, 20, false, false}, {0, 0, true, false}, {490, 0, false, true}, {600, 0, false, false}}
+	for i, w := range want {
+		got := rows[i]
+		if got.PayableMinutes != w.payable || got.LateBy != w.late || got.Absent != w.absent || got.OpenSession != w.open {
+			t.Errorf("night %d: payable %d late %d absent %t open %t, want %+v", i+1, got.PayableMinutes, got.LateBy, got.Absent, got.OpenSession, w)
+		}
+	}
+}
+
+func TestOneLoginAcrossTwoClientsIsSplitAndOvertimeIsTheDays(t *testing.T) {
+	r := seeded(t)
+	put(t, r, "acme", "2026-01-15 08:00", 300, nil)
+	put(t, r, "", "2026-01-15 13:00", 300, nil)
+	clock(t, r, [2]string{"login", "2026-01-15 08:00"},
+		[2]string{"break-start", "2026-01-15 12:45"}, [2]string{"break-end", "2026-01-15 13:15"},
+		[2]string{"logout", "2026-01-15 18:30"})
+
+	check := func(f Filter, want [][2]int) {
+		t.Helper()
+		pay, err := r.Pay(f, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(pay) != len(want) {
+			t.Fatalf("%d rows, want %d", len(pay), len(want))
+		}
+		for i, w := range want {
+			if pay[i].OrdinaryMinutes != w[0] || pay[i].OvertimeMinutes != w[1] {
+				t.Errorf("row %d: %d ordinary and %d overtime, want %v", i, pay[i].OrdinaryMinutes, pay[i].OvertimeMinutes, w)
+			}
+		}
+	}
+	// Ten hours less the break: 285 minutes, then 315, and 120 past eight hours.
+	check(Filter{}, [][2]int{{285, 0}, {195, 120}})
+	// One client's report still knows about the hours for the other.
+	check(Filter{ClientID: "acme"}, [][2]int{{285, 0}})
+
+	r.Shifts = r.Shifts[:1]
+	check(Filter{}, [][2]int{{480, 120}})
+}
+
+// A night that runs into a holiday is two rows that meet at midnight, and it is
+// still one working day for the eight hours.
+func TestANightIntoAHolidayIsPricedByTheDayEachHourFallsOn(t *testing.T) {
+	r := seeded(t)
+	put(t, r, "", "2025-12-24 21:00", 180, nil)
+	put(t, r, "", "2025-12-25 00:00", 420, func(s *Shift) { s.Holiday = RegularHoliday })
+	clock(t, r, [2]string{"login", "2025-12-24 21:00"}, [2]string{"logout", "2025-12-25 07:00"})
+	pay, err := r.Pay(Filter{}, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 3 h at 100% + 2 night hours; 5 h at 200%, 2 h at 260%, night until 06:00.
+	if len(pay) != 2 || pay[0].Total != 32000 || pay[1].Total != 100000+52000+10000+2600 {
+		t.Errorf("got %+v", pay)
+	}
+}
+
+// Semi-monthly periods: the night of the 15th ends on the 16th and is paid once.
+func TestANightAtThePeriodEndIsPaidOnce(t *testing.T) {
+	r := seeded(t)
+	put(t, r, "", "2026-01-15 22:00", 480, nil)
+	clock(t, r, [2]string{"login", "2026-01-15 22:00"}, [2]string{"logout", "2026-01-16 06:00"})
+	for _, c := range []struct {
+		from, to string
+		rows     int
+	}{{"2026-01-01", "2026-01-15", 1}, {"2026-01-16", "2026-01-31", 0}} {
+		pay, err := r.Pay(Filter{From: MustParseDate(c.from), To: MustParseDate(c.to)}, 0)
+		if err != nil || len(pay) != c.rows {
+			t.Errorf("%s to %s: %d rows, %v; want %d", c.from, c.to, len(pay), err, c.rows)
+		}
+	}
+}

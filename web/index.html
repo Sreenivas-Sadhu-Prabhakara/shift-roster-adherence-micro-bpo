@@ -161,6 +161,7 @@
       <span class="tag" id="s-editing"></span>
     </div>
     <p class="note">A shift is a start and a length, never two clocks: 22:00 for 540 minutes ends at 07:00 the next morning, and stays nine hours whatever the client's clocks do that night. The same agent cannot be rostered over themselves — including across midnight, which is the clash a calendar view hides.</p>
+    <p class="note"><strong>The day you pick covers the whole shift.</strong> When a night runs into or out of a holiday or a rest day, enter two shifts that meet at midnight and mark each one. The tool divides one login between them and still counts overtime past eight hours in all.</p>
   </section>
 
   <!-- ───────── adherence ───────── -->
@@ -215,8 +216,9 @@
     <h2>Night differential and overtime</h2>
     <p class="flash" id="pay-outdated" data-level="bad" hidden></p>
     <div class="counts" id="pay-counts"></div>
+    <p class="hint">Choose a row to see the rate and the rule behind each amount.</p>
     <div tabindex="0" class="tablewrap">
-      <table class="breakdown board" id="pay-table">
+      <table class="breakdown board stack" id="pay-table">
         <thead>
           <tr><th>Date</th><th>Agent</th><th>Day</th><th class="num">Worked</th><th class="num">Ordinary</th><th class="num">Overtime</th><th class="num">Night</th><th class="num">Night OT</th><th class="num">Amount</th></tr>
         </thead>
@@ -228,7 +230,8 @@
     <div class="btnrow">
       <a class="btn ghost" id="dl-payroll" download>Download payroll CSV</a>
     </div>
-    <p class="note">The minute counts are exact and are the product here. The amounts are an indicative calculation at the rates under <strong>Settings</strong>, for handing to whoever runs payroll — not a payroll run. The night window is measured where your agents are, because article 86 is about working at night, and the night in question is the one outside their window.</p>
+    <p class="note"><strong>Figures from before 22 December 2026 may be too high.</strong> Until then this tool counted an agent's hours again on the shifts up to a day either side, and paid a night on the last day of a period in the next period too. Compare any payroll you took from it with the figures here.</p>
+    <p class="note">A shift counts in the period it starts in. Overtime starts after eight hours of the agent's working day, over all their shifts that day. The minute counts are exact and are the product here. The amounts are an indicative calculation at the rates under <strong>Settings</strong>, for handing to whoever runs payroll — not a payroll run. The night window is measured where your agents are, because article 86 is about working at night, and the night in question is the one outside their window.</p>
   </section>
 
   <!-- ───────── log ───────── -->
@@ -428,7 +431,7 @@
         <div class="inp has-suf"><input type="number" id="p-holiday-rest" min="0" max="1000" step="0.5"><span class="suf">%</span></div>
       </div>
     </div>
-    <p class="hint">Holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers. This tool does not ask your headcount: it prices every shift flagged as a regular holiday at the holiday rate.</p>
+    <p class="hint">Holiday pay under article 94 does not reach retail and service establishments that regularly employ fewer than ten workers. This tool does not ask your headcount: it prices every shift flagged as a regular holiday at the holiday rate. It also adds the night differential for everybody, which retail and service establishments with five workers or fewer do not owe.</p>
     <div class="row3">
       <div class="field">
         <label for="p-night-from">Night window starts <span class="basis statute">art. 86</span></label>

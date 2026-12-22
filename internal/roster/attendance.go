@@ -2,6 +2,7 @@ package roster
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -196,7 +197,8 @@ func (l *Log) Live() []Event {
 
 // LiveFor is the live entries for one agent inside a window, with the window
 // widened by a day on each side so a session that began before it or ends after
-// it is still seen whole.
+// it is still seen whole. It therefore holds the neighbouring shifts' entries
+// too: Register.entriesFor sorts out which belong to a shift.
 func (l *Log) LiveFor(agentID string, window Interval) []Event {
 	widened := Interval{From: window.From - MinutesPerDay, To: window.To + MinutesPerDay}
 	out := []Event{}
@@ -208,6 +210,128 @@ func (l *Log) LiveFor(agentID string, window Interval) []Event {
 			continue
 		}
 		out = append(out, e)
+	}
+	return out
+}
+
+// stretch is one run of entries from a login to its logout. Entries with no
+// login before them make a stretch of their own, so they are still reported.
+type stretch struct {
+	events []Event
+	span   Interval
+}
+
+// nearestShift is the index of the shift an instant belongs to: the one it is
+// inside, or the closest. Halfway between two, it belongs to the later one.
+func nearestShift(at Minute, shifts []ShiftWindow) (index int, away Minute) {
+	index, away = -1, 0
+	for i, w := range shifts {
+		gap := max(w.Window.From-at, at-w.Window.To, 0)
+		if index < 0 || gap <= away && !shifts[index].Window.Contains(at) {
+			index, away = i, gap
+		}
+	}
+	return index, away
+}
+
+// stretches cuts one agent's entries into runs. A second login while still
+// logged in belongs to the same run when it is for the same shift, and starts a
+// new one when it is for another: the first was simply never closed. An
+// unclosed run is taken to last to the end of its shift, and through any shift
+// that starts the minute that one ends, but never past the next login.
+func stretches(events []Event, shifts []ShiftWindow) []stretch {
+	out := []stretch{}
+	loggedIn, shift := false, -1
+	for _, e := range events {
+		owner, _ := nearestShift(e.At, shifts)
+		fresh := len(out) == 0 || !loggedIn && (e.Kind == Login || out[len(out)-1].events[0].Kind == Login || owner != shift)
+		if e.Kind == Login && loggedIn && owner != shift {
+			last := &out[len(out)-1]
+			last.span.To = min(last.span.To, e.At)
+			fresh = true
+		}
+		if fresh {
+			out = append(out, stretch{span: Interval{From: e.At, To: e.At}})
+			shift = owner
+		}
+		last := &out[len(out)-1]
+		last.events = append(last.events, e)
+		switch e.Kind {
+		case Login:
+			if loggedIn && !fresh {
+				continue
+			}
+			loggedIn = true
+			for i := owner; i >= 0 && i < len(shifts) && (i == owner || shifts[i].Window.From == last.span.To); i++ {
+				last.span.To = max(shifts[i].Window.To, e.At)
+			}
+		case Logout:
+			if loggedIn {
+				last.span.To = e.At
+			}
+			loggedIn = false
+		}
+	}
+	return out
+}
+
+// entriesOf is the log as one of an agent's shifts sees it. A run of work
+// belongs to the shift it overlaps, or to the nearest within a day when it
+// overlaps none. A run through several shifts is cut where each next one
+// starts. So no worked minute is counted for two shifts.
+func entriesOf(which int, shifts []ShiftWindow, events []Event) []Event {
+	out := []Event{}
+	for _, run := range stretches(events, shifts) {
+		over := []int{}
+		for i, w := range shifts {
+			if !w.Window.Overlap(run.span).Empty() {
+				over = append(over, i)
+			}
+		}
+		if len(over) == 0 {
+			if owner, away := nearestShift(run.span.From, shifts); owner == which && away <= MinutesPerDay {
+				out = append(out, run.events...)
+			}
+			continue
+		}
+		at := slices.Index(over, which)
+		if at < 0 {
+			continue
+		}
+		mark := func(kind EventKind, when Minute) Event {
+			e := run.events[0]
+			e.Kind, e.At, e.Backdated = kind, when, e.Backdated && kind == Login
+			return e
+		}
+		onBreak := func(when Minute) bool {
+			on := false
+			for _, e := range run.events {
+				if e.At < when && (e.Kind == BreakStart || e.Kind == BreakEnd) {
+					on = e.Kind == BreakStart
+				}
+			}
+			return on
+		}
+		from, last := run.span.From, at == len(over)-1
+		if at > 0 {
+			from = shifts[which].Window.From
+			out = append(out, mark(Login, from))
+			if onBreak(from) {
+				out = append(out, mark(BreakStart, from))
+			}
+		}
+		for _, e := range run.events {
+			if e.At >= from && (last || e.At < shifts[over[at+1]].Window.From) {
+				out = append(out, e)
+			}
+		}
+		if !last {
+			until := shifts[over[at+1]].Window.From
+			if onBreak(until) {
+				out = append(out, mark(BreakEnd, until))
+			}
+			out = append(out, mark(Logout, until))
+		}
 	}
 	return out
 }
